@@ -27,6 +27,7 @@ export type WithdrawalStatus = "pending" | "completed" | "rejected";
 
 export interface WithdrawalRequest {
   id: string;
+  telegramId: string;
   currency: "ETB" | "USDT";
   method: string;
   amountCents: number;
