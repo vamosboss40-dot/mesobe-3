@@ -26,5 +26,5 @@ export default defineEventHandler(async (event) => {
     return json({ error: "Unknown user or block." }, 400);
   }
 
-  return json({ credited: await creditPendingView(userId, adType) });
+  return json({ credited: await creditPendingView(userId, adType, "adsgram") });
 });

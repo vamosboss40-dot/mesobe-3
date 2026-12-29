@@ -1,11 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, sql } from "drizzle-orm";
 
 import type { AdType, MelonStatus } from "../../shared/adsgram.js";
 import { getDb, schema } from "../db.js";
 
-const { melonWallets, adViews } = schema;
+const { melonWallets, adViews, rewardEvents } = schema;
 
 const CAP_WINDOW_MS = 12 * 60 * 60 * 1000;
 const TASK_COOLDOWN_MS = 2 * 60 * 1000;
@@ -115,6 +115,12 @@ export async function getStatus(
   const now = Date.now();
   const { blockIds, debug } = adsgramConfig();
   const wallet = await getWallet(telegramId);
+  const [watched] = await getDb()
+    .select({ total: count() })
+    .from(adViews)
+    .where(
+      and(eq(adViews.telegramId, telegramId), eq(adViews.status, "credited")),
+    );
 
   const offers = {} as MelonStatus["offers"];
   for (const adType of AD_TYPES) {
@@ -142,7 +148,9 @@ export async function getStatus(
   }
 
   return {
+    telegramId,
     balance: wallet.balance,
+    totalWatched: watched?.total ?? 0,
     debug,
     serverNow: now,
     nextTaskAvailableAt: wallet.nextTaskAvailableAt,
@@ -207,7 +215,11 @@ export async function cancelSession(telegramId: string, sessionId: string) {
 }
 
 /** Credits the user's one open session of this type. Safe to call repeatedly. */
-export async function creditPendingView(telegramId: string, adType: AdType) {
+export async function creditPendingView(
+  telegramId: string,
+  adType: AdType,
+  source: "adsgram" | "debug",
+) {
   const now = Date.now();
   const { cap } = RULES[adType];
   const credits = await recentCredits(telegramId, adType, now);
@@ -227,8 +239,20 @@ export async function creditPendingView(telegramId: string, adType: AdType) {
           gt(adViews.expiresAt, now),
         ),
       )
-      .returning({ reward: adViews.reward });
+      .returning({ id: adViews.id, reward: adViews.reward });
     if (!view) return false;
+
+    await tx
+      .insert(rewardEvents)
+      .values({
+        id: crypto.randomUUID(),
+        eventKey: view.id,
+        telegramId,
+        adType,
+        source,
+        amount: view.reward,
+        createdAt: now,
+      });
 
     await tx
       .update(melonWallets)

@@ -9,7 +9,9 @@ export interface AdOfferStatus {
 }
 
 export interface MelonStatus {
+  telegramId: string;
   balance: number;
+  totalWatched: number;
   debug: boolean;
   serverNow: number;
   nextTaskAvailableAt: number;

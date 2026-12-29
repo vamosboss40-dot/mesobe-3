@@ -28,7 +28,8 @@ export default function HomeRoute() {
   const [code, setCode] = useState("");
   const [softLight, setSoftLight] = useState(false);
 
-  const balance = useMelonStatus().data?.balance;
+  const status = useMelonStatus().data;
+  const balance = status?.balance;
 
   const comingSoon = (name: string) => setMessage(`${name} is coming soon.`);
 
@@ -44,12 +45,12 @@ export default function HomeRoute() {
         <div className="content">
           <section className="greeting">
             <div className="avatar">🍉</div>
-            <div><p className="muted welcome">Welcome back,</p><h1>BGI $LEVY <span>✦</span></h1><div className="user-line"><span className="level">Lv 1</span><span>@boss1985pop</span></div></div>
+            <div><p className="muted welcome">Welcome back,</p><h1>{status ? `ID ${status.telegramId}` : "—"} <span>✦</span></h1></div>
             <span className="greeting-sparkle">✳</span>
           </section>
 
           <section className="balance-card">
-            <div className="balance-head"><span>TOTAL BALANCE</span><span className="fresh">V2 · FRESH START</span></div>
+            <div className="balance-head"><span>TOTAL BALANCE</span></div>
             <div className="balance">{balance?.toLocaleString("en-US") ?? "—"}</div>
             <div className="currency"><span className="melon-icon">🍉</span><span>MELON</span><span className="dollar">$ {balance === undefined ? "—" : melonToUsdt(balance).toFixed(5)}</span></div>
             <p className="exchange-rate">2,000 MELON = 0.01 USDT</p>

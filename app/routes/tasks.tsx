@@ -24,9 +24,9 @@ export function meta() {
 }
 
 const categories = [
-  { id: "Social", label: "Social", icon: IconSpeakerphone, count: 3 },
-  { id: "Partner", label: "Partner", icon: IconFriends, count: 0 },
-  { id: "Bots", label: "Bots", icon: IconRobot, count: 0 },
+  { id: "Social", label: "Social", icon: IconSpeakerphone },
+  { id: "Partner", label: "Partner", icon: IconFriends },
+  { id: "Bots", label: "Bots", icon: IconRobot },
 ] as const;
 
 const socialTasks = [
@@ -61,17 +61,20 @@ export default function TasksRoute() {
           <div className="tasks-intro"><span className="tasks-eyebrow"><span>🍉</span> COMPLETE &amp; COLLECT</span><h2>Tasks</h2><p>Complete tasks, collect MELON</p></div>
 
           <div className="task-categories" aria-label="Task categories">
-            {categories.map(({ id, label, icon: Icon, count }) => (
-              <button key={id} className={`task-category ${category === id ? "active" : ""}`} aria-pressed={category === id} onClick={() => setCategory(id)}>
-                <span className="category-icon"><Icon size={23} stroke={1.8} /></span>
-                {count > 0 && <span className="category-count">{count}</span>}
-                <span className="category-label">{label}</span>
-              </button>
-            ))}
+            {categories.map(({ id, label, icon: Icon }) => {
+              const count = id === "Social" ? socialTasks.length : 0;
+              return (
+                <button key={id} className={`task-category ${category === id ? "active" : ""}`} aria-pressed={category === id} onClick={() => setCategory(id)}>
+                  <span className="category-icon"><Icon size={23} stroke={1.8} /></span>
+                  {count > 0 && <span className="category-count">{count}</span>}
+                  <span className="category-label">{label}</span>
+                </button>
+              );
+            })}
           </div>
 
           <section className="task-list" aria-live="polite">
-            <div className="task-list-heading"><h3><span />{category}</h3><span>{category === "Social" ? "0/3 done" : "0/0 done"}</span></div>
+            <div className="task-list-heading"><h3><span />{category}</h3><span>0/{tasks.length} done</span></div>
             {tasks.length ? tasks.map(({ name, icon: Icon, tone }) => (
               <article className="task-card" key={name}>
                 <div className={`task-brand ${tone}`}><Icon size={28} stroke={1.8} /></div>

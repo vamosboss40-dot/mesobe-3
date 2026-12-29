@@ -32,7 +32,7 @@ const rewards = [
 const stats = [
   { label: "FRIENDS", value: "0", tone: "purple" },
   { label: "ACTIVE", value: "0", tone: "green" },
-  { label: "TOTAL EARNED", value: "300", tone: "gold" },
+  { label: "TOTAL EARNED", value: "0", tone: "gold" },
 ];
 
 export default function ReferRoute() {

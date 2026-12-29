@@ -19,6 +19,20 @@ export const melonWallets = pgTable("melon_wallets", {
     .default(0),
 });
 
+export const rewardEvents = pgTable(
+  "reward_events",
+  {
+    id: text("id").primaryKey(),
+    eventKey: text("event_key").notNull().unique(),
+    telegramId: text("telegram_id").notNull(),
+    adType: text("ad_type").notNull(),
+    source: text("source").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [index("reward_events_user_idx").on(table.telegramId)],
+);
+
 export const adViews = pgTable(
   "ad_views",
   {

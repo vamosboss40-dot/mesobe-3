@@ -19,5 +19,7 @@ export default defineEventHandler(async (event) => {
     .safeParse(await event.req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Invalid request." }, 400);
 
-  return json({ credited: await creditPendingView(user, parsed.data.adType) });
+  return json({
+    credited: await creditPendingView(user, parsed.data.adType, "debug"),
+  });
 });

@@ -27,14 +27,14 @@ export function meta() {
 }
 
 const adOffers = [
-  { adType: "reward", name: "Adsgram Rewards", reward: 40 },
-  { adType: "int", name: "Adsgram Int", reward: 30 },
+  { adType: "reward", name: "Adsgram Rewards" },
+  { adType: "int", name: "Adsgram Int" },
 ] as const;
 
 const missions = [
-  { name: "Watch 50 ads", progress: "0/50 ads", reward: "+2000 MELON" },
-  { name: "Watch 100 ads", progress: "0/100 ads", reward: "+3500 MELON" },
-  { name: "Invite 200 ads", progress: "0/200 ads", reward: "+10000 MELON" },
+  { name: "Watch 50 ads", target: 50, reward: "+2000 MELON" },
+  { name: "Watch 100 ads", target: 100, reward: "+3500 MELON" },
+  { name: "Invite 200 ads", target: 200, reward: "+10000 MELON" },
 ];
 
 function formatRemaining(ms: number) {
@@ -175,14 +175,14 @@ export default function EarnRoute() {
           {error && <p className="ad-unavailable" role="status">{error.message}</p>}
 
           <section className="ad-offers" aria-label="Ad offers">
-            {adOffers.map(({ adType, name, reward }) => {
+            {adOffers.map(({ adType, name }) => {
               const offer = status?.offers[adType];
               const wait = offer?.resetsAt ? offer.resetsAt - serverNow : 0;
               return (
                 <article className="ad-offer" key={adType}>
                   <span className="ad-status" aria-hidden="true" />
                   <div className="adsgram-logo" aria-hidden="true">A</div>
-                  <div className="ad-offer-info"><h3>{name}</h3><p>{offer?.used ?? 0}/{offer?.cap ?? 25} watched · 12h</p><span className="task-reward"><IconCoin size={17} /> +{reward}</span></div>
+                  <div className="ad-offer-info"><h3>{name}</h3><p>{offer?.used ?? 0}/{offer?.cap ?? 25} watched · 12h</p><span className="task-reward"><IconCoin size={17} /> +{offer?.reward ?? "—"}</span></div>
                   <span className="ad-tag">AD</span>
                   <button className="watch-button" disabled={!status || playing !== null || wait > 0} aria-busy={playing === adType} onClick={() => watch(adType)}>
                     {playing === adType ? "Loading…" : wait > 0 ? formatRemaining(wait) : "Watch ads"}
@@ -195,7 +195,7 @@ export default function EarnRoute() {
           <AdsgramTaskCard
             blockId={status?.offers.task.blockId ?? ""}
             debug={status?.debug ?? false}
-            reward={20}
+            reward={status?.offers.task.reward ?? 0}
             cooldownLabel={taskWait > 0 ? formatRemaining(taskWait) : null}
             disabled={!status || playing !== null}
             notice={status && !status.offers.task.blockId ? "Task ads are not set up yet." : null}
@@ -206,10 +206,10 @@ export default function EarnRoute() {
 
           <section className="missions">
             <h3 className="mission-heading"><span />Missions</h3>
-            {missions.map(({ name, progress, reward }) => (
+            {missions.map(({ name, target, reward }) => (
               <article className="mission-card" key={name}>
                 <span className="mission-icon" aria-hidden="true">?</span>
-                <div className="mission-info"><h4>{name}</h4><p>{progress} · <span>{reward}</span></p></div>
+                <div className="mission-info"><h4>{name}</h4><p>{Math.min(status?.totalWatched ?? 0, target)}/{target} ads · <span>{reward}</span></p></div>
                 <button className="claim-button" disabled>Claim</button>
                 <div className="mission-progress"><span /></div>
               </article>
