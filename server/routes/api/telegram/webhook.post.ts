@@ -16,6 +16,10 @@ const REFERRAL_START = /^\/start(?:@\S+)?\s+ref_(\d+)$/;
 const WELCOME_TEXT =
   "እንኳን ወደ Mesobe Earn በሰላም መጡ!\nWelcome to Mesobe Earn! Tap the button below to start.";
 
+// Telegram only accepts JPEG/PNG for photos, so request a JPEG rendition.
+const WELCOME_PHOTO_URL =
+  "https://cdn.builder.io/api/v1/image/assets%2F55c473771fe24e9f80b5e8c6ef532dd5%2F49988ee1691a43e1a04a1a7810325e02?format=jpeg&width=800";
+
 async function sendWelcome(chatId: number, miniAppUrl: string) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN; // config-ok: deploy secret
   if (!botToken) {
@@ -24,13 +28,14 @@ async function sendWelcome(chatId: number, miniAppUrl: string) {
   }
 
   const response = await fetch(
-    `https://api.telegram.org/bot${botToken}/sendMessage`,
+    `https://api.telegram.org/bot${botToken}/sendPhoto`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
-        text: WELCOME_TEXT,
+        photo: WELCOME_PHOTO_URL,
+        caption: WELCOME_TEXT,
         reply_markup: {
           inline_keyboard: [
             [{ text: "Open Mesobe Earn", web_app: { url: miniAppUrl } }],

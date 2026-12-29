@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  IconArrowsExchange, IconCheck, IconPlayerPlay,
+  IconArrowsExchange, IconBrandTelegram, IconCheck, IconPlayerPlay,
   IconDownload, IconGift, IconHome, IconListCheck, IconMoon, IconRefresh,
   IconTicket, IconTrophy, IconUser, IconUsers, IconX,
 } from "@tabler/icons-react";
@@ -99,6 +99,12 @@ export default function HomeRoute() {
             <button className="game-card" onClick={() => setGameSheet("spin")}><IconRefresh className="game-icon green" stroke={1.8} /><strong>Spin Wheel</strong><span>{games?.spin.spinsAvailable ?? 0} free spins</span></button>
             <button className="game-card lucky" onClick={() => setGameSheet("box")}><IconGift className="game-icon yellow" stroke={1.8} /><strong>Lucky Box</strong><span>{games?.box.available ?? 0} free boxes</span></button>
           </div>
+
+          <Link to="/campaigns" className="promo-card">
+            <span className="promo-icon"><IconBrandTelegram size={26} stroke={1.8} /></span>
+            <div><strong>Promote your Telegram channels</strong><p>Get real members for your channel with MESOBE rewards</p></div>
+            <span className="promo-go">Create →</span>
+          </Link>
 
           <section className="challenge card">
             <div className="challenge-heading"><span className="trophy"><IconTrophy size={29} stroke={1.8} /></span><div className="challenge-title"><h2>Weekly Challenge</h2><p>Top 10 Ads + Top 10 Referrals</p></div><span className="pool">ETB 6 pool</span></div>
