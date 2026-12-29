@@ -259,7 +259,7 @@ export async function cancelSession(telegramId: string, sessionId: string) {
 export async function creditPendingView(
   telegramId: string,
   adType: AdType,
-  source: "adsgram" | "debug",
+  source: "adsgram" | "debug" | "client",
 ) {
   const now = Date.now();
   const { cap, cooldownMs } = RULES[adType];
