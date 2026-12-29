@@ -16,6 +16,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { mesobeForEtb } from "../../shared/economics";
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 
 export function meta() {
@@ -43,6 +44,10 @@ export default function ProfileRoute() {
   const balance = status?.balance;
   const [darkMode, setDarkMode] = useState(true);
   const [message, setMessage] = useState("");
+  const [swapEtb, setSwapEtb] = useState("100");
+  const swapAmount = Number(swapEtb);
+  const swapValid = swapEtb.trim() !== "" && Number.isFinite(swapAmount) && swapAmount > 0;
+  const swapPreview = swapValid && status ? mesobeForEtb(swapAmount).toLocaleString("en-US") : "—";
 
   return (
     <main className={`mesobe-app ${darkMode ? "" : "mesobe-soft"}`}>
@@ -66,6 +71,14 @@ export default function ProfileRoute() {
             <span className="account-avatar" aria-hidden="true">🍉</span>
             <div className="account-identity"><strong>Telegram</strong><span>{status ? `ID ${status.telegramId}` : "—"}</span></div>
             <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)} ETB</span></div>
+          </section>
+
+          <section className="profile-section">
+            <h3 className="profile-section-heading"><span />SWAP PREVIEW</h3>
+            <div className="card">
+              <label>ETB<input type="number" min="0" step="1" value={swapEtb} onChange={(event) => setSwapEtb(event.target.value)} /></label>
+              <p>≈ {swapPreview} MESOBE</p>
+            </div>
           </section>
 
           <section className="profile-section">
