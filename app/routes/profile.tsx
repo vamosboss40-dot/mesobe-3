@@ -16,7 +16,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { mesobeForEtb } from "../../shared/economics";
+import { ETB_PER_USDT, mesobeForEtb } from "../../shared/economics";
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 
 export function meta() {
@@ -78,6 +78,7 @@ export default function ProfileRoute() {
             <div className="card">
               <label>ETB<input type="number" min="0" step="1" value={swapEtb} onChange={(event) => setSwapEtb(event.target.value)} /></label>
               <p>≈ {swapPreview} MESOBE</p>
+              <p>≈ {swapValid ? (swapAmount / ETB_PER_USDT).toFixed(2) : "—"} USDT</p>
             </div>
           </section>
 
