@@ -6,7 +6,7 @@ import {
   creditPendingView,
   json,
   requireTelegramUser,
-} from "../../../lib/melon.js";
+} from "../../../lib/mesobe.js";
 
 // Adsgram sends no reward callback for test ads, so this stands in for it.
 export default defineEventHandler(async (event) => {

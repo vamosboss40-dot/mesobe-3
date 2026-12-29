@@ -29,7 +29,7 @@ export function SocialCampaignCard({ campaign, onMessage }: Props) {
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["social-campaigns"] });
-    void queryClient.invalidateQueries({ queryKey: ["melon-status"] });
+    void queryClient.invalidateQueries({ queryKey: ["mesobe-status"] });
   };
 
   const claim = useMutation({

@@ -1,7 +1,7 @@
 import { defineEventHandler, getRouterParam } from "h3";
 import { z } from "zod";
 
-import { json, requireTelegramUser } from "../../../../../lib/melon.js";
+import { json, requireTelegramUser } from "../../../../../lib/mesobe.js";
 import { claimJoinReward, respond } from "../../../../../lib/social.js";
 
 const id = z.string().uuid();

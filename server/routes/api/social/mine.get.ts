@@ -1,6 +1,6 @@
 import { defineEventHandler } from "h3";
 
-import { requireTelegramUser } from "../../../lib/melon.js";
+import { requireTelegramUser } from "../../../lib/mesobe.js";
 import { listOwnedCampaigns, respond } from "../../../lib/social.js";
 
 export default defineEventHandler(async (event) => {

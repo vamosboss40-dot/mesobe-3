@@ -2,11 +2,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { and, asc, count, eq, gt, sql } from "drizzle-orm";
 
-import type { AdType, MelonStatus } from "../../shared/adsgram.js";
+import type { AdType, MesobeStatus } from "../../shared/adsgram.js";
 import { ETB_PER_MESOBE, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 
-const { melonWallets, adViews, rewardEvents } = schema;
+const { mesobeWallets, adViews, rewardEvents } = schema;
 
 const CAP_WINDOW_MS = 12 * 60 * 60 * 1000;
 const TASK_COOLDOWN_MS = 2 * 60 * 1000;
@@ -84,11 +84,11 @@ export function requireTelegramUser(request: {
 
 async function getWallet(telegramId: string) {
   const db = getDb();
-  await db.insert(melonWallets).values({ telegramId }).onConflictDoNothing();
+  await db.insert(mesobeWallets).values({ telegramId }).onConflictDoNothing();
   const [wallet] = await db
     .select()
-    .from(melonWallets)
-    .where(eq(melonWallets.telegramId, telegramId));
+    .from(mesobeWallets)
+    .where(eq(mesobeWallets.telegramId, telegramId));
   return wallet!;
 }
 
@@ -109,7 +109,7 @@ async function recentCredits(telegramId: string, adType: AdType, now: number) {
 export async function getStatus(
   telegramId: string,
   sessionId?: string,
-): Promise<MelonStatus> {
+): Promise<MesobeStatus> {
   const now = Date.now();
   const { blockIds, debug } = adsgramConfig();
   const wallet = await getWallet(telegramId);
@@ -120,7 +120,7 @@ export async function getStatus(
       and(eq(adViews.telegramId, telegramId), eq(adViews.status, "credited")),
     );
 
-  const offers = {} as MelonStatus["offers"];
+  const offers = {} as MesobeStatus["offers"];
   for (const adType of AD_TYPES) {
     const { cap } = RULES[adType];
     const credits = await recentCredits(telegramId, adType, now);
@@ -254,14 +254,14 @@ export async function creditPendingView(
       });
 
     await tx
-      .update(melonWallets)
+      .update(mesobeWallets)
       .set({
-        balance: sql`${melonWallets.balance} + ${view.reward}`,
+        balance: sql`${mesobeWallets.balance} + ${view.reward}`,
         ...(adType === "task"
           ? { nextTaskAvailableAt: now + TASK_COOLDOWN_MS }
           : {}),
       })
-      .where(eq(melonWallets.telegramId, telegramId));
+      .where(eq(mesobeWallets.telegramId, telegramId));
     return true;
   });
 }

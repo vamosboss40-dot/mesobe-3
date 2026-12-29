@@ -6,7 +6,7 @@ import {
   IconTicket, IconTrophy, IconUser, IconUsers, IconX,
 } from "@tabler/icons-react";
 
-import { formatEtb, useMelonStatus } from "@/lib/melon";
+import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 
 export function meta() {
   return [
@@ -28,13 +28,13 @@ export default function HomeRoute() {
   const [code, setCode] = useState("");
   const [softLight, setSoftLight] = useState(false);
 
-  const status = useMelonStatus().data;
+  const status = useMesobeStatus().data;
   const balance = status?.balance;
 
   const comingSoon = (name: string) => setMessage(`${name} is coming soon.`);
 
   return (
-    <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
+    <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
           <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
@@ -52,7 +52,7 @@ export default function HomeRoute() {
           <section className="balance-card">
             <div className="balance-head"><span>TOTAL BALANCE</span></div>
             <div className="balance">{balance?.toLocaleString("en-US") ?? "—"}</div>
-            <div className="currency"><span className="melon-icon">🍉</span><span>MESOBE</span><span className="dollar">ETB {balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)}</span></div>
+            <div className="currency"><span className="mesobe-icon">🍉</span><span>MESOBE</span><span className="dollar">ETB {balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)}</span></div>
             <p className="exchange-rate">1 MESOBE = {status ? status.rate.etbPerMesobe.toFixed(5) : "—"} ETB</p>
             <div className="quick-actions">
               <button onClick={() => comingSoon("Earn")}><span className="action-icon active"><IconPlayerPlay /></span><span>Earn</span></button>
@@ -78,8 +78,8 @@ export default function HomeRoute() {
             <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MESOBE</span></p><form onSubmit={(event) => { event.preventDefault(); setMessage(code.trim() ? "Code redemption is coming soon." : "Enter a code to redeem."); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit">Redeem</button></form></div>
           </section>
 
-          <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Melon Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" onClick={() => comingSoon("Daily bonus")}>Claim +200</button></section>
-          <p className="footnote">A little more melon, every day. <span>✦</span></p>
+          <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Mesobe Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" onClick={() => comingSoon("Daily bonus")}>Claim +200</button></section>
+          <p className="footnote">A little more mesobe, every day. <span>✦</span></p>
         </div>
 
         <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({ label, icon: Icon }) => label === "Home" || label === "Tasks" || label === "Earn" || label === "Refer" || label === "Profile" ? <Link key={label} to={label === "Home" ? "/" : label === "Tasks" ? "/tasks" : label === "Earn" ? "/earn" : label === "Refer" ? "/refer" : "/profile"} className={label === "Home" ? "selected" : ""} aria-current={label === "Home" ? "page" : undefined} onClick={() => label === "Home" && window.scrollTo({ top: 0, behavior: "smooth" })}><Icon size={23} stroke={1.8} /><span>{label}</span></Link> : <button key={label} onClick={() => comingSoon(label)}><Icon size={23} stroke={1.8} /><span>{label}</span></button>)}</nav>

@@ -40,7 +40,7 @@ part of that build, not leave them as an empty template.
 
 - Product mode: `operate`
 - Audience and cadence: Reward collectors checking in daily.
-- Visual world (name + the feeling it creates): Melon after dark; festive, friendly, and rewarding.
+- Visual world (name + the feeling it creates): Mesobe after dark; festive, friendly, and rewarding.
 - Palette family + neutral undertone: Vivid lime and warm gold against deep forest-green neutrals.
 - Type treatment: Rounded, highly legible sans serif with bold numerical emphasis.
 - Composition: Mobile-first stacked dashboard with a persistent bottom navigation.

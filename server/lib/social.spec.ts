@@ -39,7 +39,7 @@ const {
   reportCampaign,
 } = await import("./social.js");
 const { schema } = await import("../db.js");
-const { melonWallets, rewardEvents, socialCampaigns, socialTaskClaims } =
+const { mesobeWallets, rewardEvents, socialCampaigns, socialTaskClaims } =
   schema;
 
 const OWNER = "111";
@@ -53,8 +53,8 @@ function db() {
 async function balanceOf(telegramId: string) {
   const [wallet] = await db()
     .select()
-    .from(melonWallets)
-    .where(eq(melonWallets.telegramId, telegramId));
+    .from(mesobeWallets)
+    .where(eq(mesobeWallets.telegramId, telegramId));
   return wallet?.balance;
 }
 
@@ -64,7 +64,7 @@ describe("social campaign escrow", () => {
     const instance = drizzle(client, { schema });
     await migrate(instance, { migrationsFolder: "./drizzle/migrations" });
     hoisted.db = instance;
-    await instance.insert(melonWallets).values({ telegramId: OWNER, balance: 1000 });
+    await instance.insert(mesobeWallets).values({ telegramId: OWNER, balance: 1000 });
     hoisted.statuses.set("-1001:999", "administrator");
     hoisted.statuses.set("-1001:111", "creator");
     hoisted.statuses.set("-1001:222", "member");

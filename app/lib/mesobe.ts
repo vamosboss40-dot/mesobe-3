@@ -3,9 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getTelegramInitData } from "@/lib/telegram";
 
-import type { MelonStatus } from "../../shared/adsgram";
+import type { MesobeStatus } from "../../shared/adsgram";
 
-export async function melonApi<T>(path: string, body?: unknown): Promise<T> {
+export async function mesobeApi<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(appPath(`/api/adsgram/${path}`), {
     method: body ? "POST" : "GET",
     headers: {
@@ -21,11 +21,11 @@ export async function melonApi<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-export function useMelonStatus() {
+export function useMesobeStatus() {
   return useQuery({
-    queryKey: ["melon-status"],
+    queryKey: ["mesobe-status"],
     queryFn: async () => ({
-      ...(await melonApi<MelonStatus>("status")),
+      ...(await mesobeApi<MesobeStatus>("status")),
       receivedAt: Date.now(),
     }),
     retry: false,

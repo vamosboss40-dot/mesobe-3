@@ -16,7 +16,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { formatEtb, useMelonStatus } from "@/lib/melon";
+import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 
 export function meta() {
   return [
@@ -38,13 +38,13 @@ const helpItems = [
 ];
 
 export default function ProfileRoute() {
-  const status = useMelonStatus().data;
+  const status = useMesobeStatus().data;
   const balance = status?.balance;
   const [darkMode, setDarkMode] = useState(true);
   const [message, setMessage] = useState("");
 
   return (
-    <main className={`melon-app ${darkMode ? "" : "melon-soft"}`}>
+    <main className={`mesobe-app ${darkMode ? "" : "mesobe-soft"}`}>
       <div className="app-shell">
         <header className="top-bar">
           <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>

@@ -1,6 +1,6 @@
 import { defineEventHandler, getHeader, readBody } from "h3";
 
-import { json, safeEqual } from "../../../lib/melon.js";
+import { json, safeEqual } from "../../../lib/mesobe.js";
 
 type TelegramUpdate = {
   message?: { chat: { id: number }; text?: string };

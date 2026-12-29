@@ -16,7 +16,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { formatEtb, useMelonStatus } from "@/lib/melon";
+import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 
 export function meta() {
   return [
@@ -42,10 +42,10 @@ const stats = [
 export default function ReferRoute() {
   const [message, setMessage] = useState("");
   const [softLight, setSoftLight] = useState(false);
-  const status = useMelonStatus().data;
+  const status = useMesobeStatus().data;
 
   return (
-    <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
+    <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
           <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>

@@ -6,7 +6,7 @@ import {
   creditPendingView,
   json,
   safeEqual,
-} from "../../../lib/melon.js";
+} from "../../../lib/mesobe.js";
 
 export default defineEventHandler(async (event) => {
   const secret = process.env.ADSGRAM_REWARD_SECRET; // config-ok: deploy secret

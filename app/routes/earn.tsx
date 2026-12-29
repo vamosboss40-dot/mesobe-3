@@ -15,9 +15,9 @@ import {
 
 import { AdsgramTaskCard } from "@/components/earn/AdsgramTaskCard";
 import { showAd } from "@/lib/adsgram";
-import { melonApi, useMelonStatus } from "@/lib/melon";
+import { mesobeApi, useMesobeStatus } from "@/lib/mesobe";
 
-import type { AdType, MelonStatus } from "../../shared/adsgram";
+import type { AdType, MesobeStatus } from "../../shared/adsgram";
 
 export function meta() {
   return [
@@ -55,7 +55,7 @@ export default function EarnRoute() {
   // A ref locks synchronously, so a double tap cannot pass before re-render.
   const isAdPlaying = useRef(false);
   const taskSession = useRef<Promise<string | null>>(Promise.resolve(null));
-  const { data: status, error, refetch } = useMelonStatus();
+  const { data: status, error, refetch } = useMesobeStatus();
 
   // Server time, so changing the phone clock does not skip a cooldown.
   const serverNow = status ? status.serverNow + Math.max(0, now - status.receivedAt) : 0;
@@ -77,9 +77,9 @@ export default function EarnRoute() {
 
   async function confirmReward(adType: AdType, sessionId: string) {
     setMessage("Verifying your reward…");
-    if (status?.debug) await melonApi("confirm", { adType });
+    if (status?.debug) await mesobeApi("confirm", { adType });
     for (let attempt = 0; attempt < 8; attempt++) {
-      const next = await melonApi<MelonStatus>(`status?sessionId=${sessionId}`);
+      const next = await mesobeApi<MesobeStatus>(`status?sessionId=${sessionId}`);
       if (next.sessionStatus === "credited") {
         await refetch();
         setMessage(`+${next.offers[adType].reward} MESOBE added.`);
@@ -107,11 +107,11 @@ export default function EarnRoute() {
     setPlaying(adType);
     let sessionId: string | undefined;
     try {
-      ({ sessionId } = await melonApi<{ sessionId: string }>("session", { adType }));
+      ({ sessionId } = await mesobeApi<{ sessionId: string }>("session", { adType }));
       try {
         await showAd(offer.blockId, status.debug);
       } catch {
-        await melonApi("session", { cancelSessionId: sessionId });
+        await mesobeApi("session", { cancelSessionId: sessionId });
         setMessage("No ad was completed, so no reward. Try again shortly.");
         return;
       }
@@ -127,7 +127,7 @@ export default function EarnRoute() {
 
   function startTask() {
     if (isAdPlaying.current) return;
-    taskSession.current = melonApi<{ sessionId: string }>("session", { adType: "task" })
+    taskSession.current = mesobeApi<{ sessionId: string }>("session", { adType: "task" })
       .then(({ sessionId }) => sessionId)
       .catch((failure: Error) => {
         setMessage(failure.message);
@@ -145,7 +145,7 @@ export default function EarnRoute() {
   }
 
   return (
-    <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
+    <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
           <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
@@ -169,7 +169,7 @@ export default function EarnRoute() {
           <section className="earn-steps" aria-label="How to earn">
             <div><IconPlayerPlay /><span>1. Watch ads</span></div>
             <div><IconCircleCheck /><span>2. Continue</span></div>
-            <div><span className="step-melon">🍉</span><span>3. Get MESOBE</span></div>
+            <div><span className="step-mesobe">🍉</span><span>3. Get MESOBE</span></div>
           </section>
 
           {error && <p className="ad-unavailable" role="status">{error.message}</p>}

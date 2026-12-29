@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 
 import { getDb, schema } from "../db.js";
-import { json } from "./melon.js";
+import { json } from "./mesobe.js";
 import {
   getBotId,
   getChat,
@@ -13,7 +13,7 @@ const {
   campaignDeposits,
   campaignRefunds,
   campaignReports,
-  melonWallets,
+  mesobeWallets,
   rewardEvents,
   socialCampaigns,
   socialTaskClaims,
@@ -76,7 +76,7 @@ async function assertNotBlocked(telegramId: string) {
 
 async function ensureWallet(tx: Tx, telegramId: string) {
   await tx
-    .insert(melonWallets)
+    .insert(mesobeWallets)
     .values({ telegramId })
     .onConflictDoNothing();
 }
@@ -218,15 +218,15 @@ export async function fundCampaign(owner: string, id: string) {
 
     await ensureWallet(tx, owner);
     const [wallet] = await tx
-      .update(melonWallets)
-      .set({ balance: sql`${melonWallets.balance} - ${debit}` })
+      .update(mesobeWallets)
+      .set({ balance: sql`${mesobeWallets.balance} - ${debit}` })
       .where(
         and(
-          eq(melonWallets.telegramId, owner),
-          gte(melonWallets.balance, debit),
+          eq(mesobeWallets.telegramId, owner),
+          gte(mesobeWallets.balance, debit),
         ),
       )
-      .returning({ balance: melonWallets.balance });
+      .returning({ balance: mesobeWallets.balance });
     if (!wallet) {
       throw new SocialError(`You need ${debit} MESOBE to fund this task.`, 402);
     }
@@ -320,9 +320,9 @@ export async function claimRefund(owner: string, id: string) {
     });
     await ensureWallet(tx, owner);
     await tx
-      .update(melonWallets)
-      .set({ balance: sql`${melonWallets.balance} + ${amount}` })
-      .where(eq(melonWallets.telegramId, owner));
+      .update(mesobeWallets)
+      .set({ balance: sql`${mesobeWallets.balance} + ${amount}` })
+      .where(eq(mesobeWallets.telegramId, owner));
     await writeLedger(tx, {
       eventKey: `campaign-refund:${id}`,
       telegramId: owner,
@@ -481,9 +481,9 @@ export async function claimJoinReward(telegramId: string, id: string) {
 
       await ensureWallet(tx, telegramId);
       await tx
-        .update(melonWallets)
-        .set({ balance: sql`${melonWallets.balance} + ${reward}` })
-        .where(eq(melonWallets.telegramId, telegramId));
+        .update(mesobeWallets)
+        .set({ balance: sql`${mesobeWallets.balance} + ${reward}` })
+        .where(eq(mesobeWallets.telegramId, telegramId));
       await writeLedger(tx, {
         eventKey: `social:${claimId}`,
         telegramId,

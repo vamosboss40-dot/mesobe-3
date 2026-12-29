@@ -47,7 +47,7 @@ export default function CampaignsRoute() {
     onSuccess: (_result, variables) => {
       setMessage(successMessage(variables.path));
       void queryClient.invalidateQueries({ queryKey: ["social-mine"] });
-      void queryClient.invalidateQueries({ queryKey: ["melon-status"] });
+      void queryClient.invalidateQueries({ queryKey: ["mesobe-status"] });
     },
     onError: (error: Error) => setMessage(error.message),
   });
@@ -69,7 +69,7 @@ export default function CampaignsRoute() {
   };
 
   return (
-    <main className="melon-app">
+    <main className="mesobe-app">
       <div className="app-shell">
         <header className="top-bar">
           <div className="brand"><span className="brand-fruit">🍉</span><span>Channel tasks</span></div>

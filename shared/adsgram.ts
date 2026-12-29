@@ -8,7 +8,7 @@ export interface AdOfferStatus {
   resetsAt: number | null;
 }
 
-export interface MelonStatus {
+export interface MesobeStatus {
   telegramId: string;
   balance: number;
   totalWatched: number;

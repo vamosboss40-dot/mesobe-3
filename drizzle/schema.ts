@@ -11,7 +11,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const melonWallets = pgTable("melon_wallets", {
+export const mesobeWallets = pgTable("melon_wallets", {
   telegramId: text("telegram_id").primaryKey(),
   balance: integer("balance").notNull().default(0),
   nextTaskAvailableAt: bigint("next_task_available_at", { mode: "number" })

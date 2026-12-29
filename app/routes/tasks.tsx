@@ -45,7 +45,7 @@ export default function TasksRoute() {
   const doneCount = tasks.filter((task) => task.claimed).length;
 
   return (
-    <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
+    <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
           <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>

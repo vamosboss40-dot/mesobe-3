@@ -1,6 +1,6 @@
 import { defineEventHandler, getQuery } from "h3";
 
-import { getStatus, json, requireTelegramUser } from "../../../lib/melon.js";
+import { getStatus, json, requireTelegramUser } from "../../../lib/mesobe.js";
 
 export default defineEventHandler(async (event) => {
   const user = requireTelegramUser(event.req);

@@ -1,7 +1,7 @@
 import { defineEventHandler } from "h3";
 import { z } from "zod";
 
-import { json, requireTelegramUser } from "../../../../lib/melon.js";
+import { json, requireTelegramUser } from "../../../../lib/mesobe.js";
 import { createCampaign, respond } from "../../../../lib/social.js";
 
 const body = z.object({

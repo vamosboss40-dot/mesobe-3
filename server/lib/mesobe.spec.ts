@@ -15,7 +15,7 @@ vi.mock("../db.js", async () => {
 });
 
 const { creditPendingView, getStatus, startSession } = await import(
-  "./melon.js"
+  "./mesobe.js"
 );
 const { schema } = await import("../db.js");
 const { ETB_PER_MESOBE, MESOBE_PER_AD } = await import(
@@ -50,8 +50,8 @@ describe("creditPendingView", () => {
     const db = hoisted.db as ReturnType<typeof drizzle>;
     const [wallet] = await db
       .select()
-      .from(schema.melonWallets)
-      .where(eq(schema.melonWallets.telegramId, telegramId));
+      .from(schema.mesobeWallets)
+      .where(eq(schema.mesobeWallets.telegramId, telegramId));
     expect(wallet?.balance).toBe(40);
 
     const ledger = await db
