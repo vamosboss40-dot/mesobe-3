@@ -11,21 +11,32 @@ const WELCOME_TEXT =
 
 async function sendWelcome(chatId: number, miniAppUrl: string) {
   const botToken = process.env.TELEGRAM_BOT_TOKEN; // config-ok: deploy secret
-  if (!botToken) return;
+  if (!botToken) {
+    console.error("[telegram] TELEGRAM_BOT_TOKEN is not set; cannot reply to /start");
+    return;
+  }
 
-  await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text: WELCOME_TEXT,
-      reply_markup: {
-        inline_keyboard: [
-          [{ text: "Open Mesobe Earn", web_app: { url: miniAppUrl } }],
-        ],
-      },
-    }),
-  });
+  const response = await fetch(
+    `https://api.telegram.org/bot${botToken}/sendMessage`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: WELCOME_TEXT,
+        reply_markup: {
+          inline_keyboard: [
+            [{ text: "Open Mesobe Earn", web_app: { url: miniAppUrl } }],
+          ],
+        },
+      }),
+    },
+  );
+  if (!response.ok) {
+    console.error(
+      `[telegram] sendMessage failed: ${response.status} ${await response.text()}`,
+    );
+  }
 }
 
 export default defineEventHandler(async (event) => {
@@ -42,7 +53,11 @@ export default defineEventHandler(async (event) => {
   if (update.message && /^\/start(@\S+)?(\s|$)/.test(text)) {
     const miniAppUrl =
       process.env.TELEGRAM_MINI_APP_URL || process.env.RENDER_EXTERNAL_URL; // config-ok: deploy URL
-    if (miniAppUrl) await sendWelcome(update.message.chat.id, miniAppUrl);
+    if (miniAppUrl) {
+      await sendWelcome(update.message.chat.id, miniAppUrl);
+    } else {
+      console.error("[telegram] No TELEGRAM_MINI_APP_URL or RENDER_EXTERNAL_URL; cannot reply to /start");
+    }
   }
 
   return json({ ok: true });
