@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { formatCents, walletApi, type DepositRequest } from "@/lib/wallet";
+import {
+  DEPOSIT_STATUS_LABELS,
+  formatCents,
+  walletApi,
+  type DepositRequest,
+  type DepositStatus,
+} from "@/lib/wallet";
+
+const TABS: DepositStatus[] = ["pending", "approved", "rejected"];
 
 export function meta() {
   return [
@@ -12,11 +20,12 @@ export function meta() {
 
 export default function AdminDepositsRoute() {
   const queryClient = useQueryClient();
+  const [status, setStatus] = useState<DepositStatus>("pending");
   const [message, setMessage] = useState("");
-  const pending = useQuery({
-    queryKey: ["admin-deposits", "pending"],
-    queryFn: () =>
-      walletApi<{ deposits: DepositRequest[] }>("admin/deposits?status=pending"),
+
+  const list = useQuery({
+    queryKey: ["admin-deposits", status],
+    queryFn: () => walletApi<{ deposits: DepositRequest[] }>(`admin/deposits?status=${status}`),
     retry: false,
   });
 
@@ -36,11 +45,25 @@ export default function AdminDepositsRoute() {
     <main className="mesobe-app">
       <div className="app-shell">
         <div className="content">
-          <h1>Pending deposits</h1>
-          {pending.isError && <p>{(pending.error as Error).message}</p>}
+          <h1>Deposits</h1>
+          <div>
+            {TABS.map((tab) => (
+              <button
+                key={tab}
+                className={tab === status ? "primary-button" : undefined}
+                onClick={() => {
+                  setMessage("");
+                  setStatus(tab);
+                }}
+              >
+                {DEPOSIT_STATUS_LABELS[tab]}
+              </button>
+            ))}
+          </div>
+          {list.isError && <p>{(list.error as Error).message}</p>}
           {message && <p role="status">{message}</p>}
-          {pending.data?.deposits.length === 0 && <p>No pending deposits.</p>}
-          {pending.data?.deposits.map((deposit) => (
+          {list.data?.deposits.length === 0 && <p>No deposits here.</p>}
+          {list.data?.deposits.map((deposit) => (
             <DepositRow
               key={deposit.id}
               deposit={deposit}
@@ -67,20 +90,34 @@ function DepositRow({
   onReject: (note: string) => void;
 }) {
   const [note, setNote] = useState("");
+  const pending = deposit.status === "pending";
   return (
     <section className="card">
       <p>
         {deposit.currency} {formatCents(deposit.amountCents)} · {deposit.method}
       </p>
       <p>User {deposit.telegramId} · Ref {deposit.proofRef}</p>
+      <p>{new Date(deposit.createdAt).toLocaleString()}</p>
       {deposit.proofUrl && (
         <p>
           <a href={deposit.proofUrl} target="_blank" rel="noreferrer">Open proof</a>
         </p>
       )}
-      <button disabled={busy} onClick={onApprove}>Approve</button>
-      <input value={note} onChange={(event) => setNote(event.target.value)} placeholder="Reason for rejection" maxLength={300} />
-      <button disabled={busy || note.trim() === ""} onClick={() => onReject(note.trim())}>Reject</button>
+      {deposit.adminNote && <p>Note: {deposit.adminNote}</p>}
+      {pending && (
+        <>
+          <button disabled={busy} onClick={onApprove}>Approve</button>
+          <input
+            value={note}
+            onChange={(event) => setNote(event.target.value)}
+            placeholder="Reason for rejection"
+            maxLength={300}
+          />
+          <button disabled={busy || note.trim() === ""} onClick={() => onReject(note.trim())}>
+            Reject
+          </button>
+        </>
+      )}
     </section>
   );
 }
