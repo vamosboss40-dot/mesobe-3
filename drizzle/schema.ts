@@ -56,3 +56,98 @@ export const adViews = pgTable(
       .where(sql`status = 'pending'`),
   ],
 );
+
+export const socialCampaigns = pgTable(
+  "social_campaigns",
+  {
+    id: text("id").primaryKey(),
+    ownerTelegramId: text("owner_telegram_id").notNull(),
+    chatId: text("chat_id").notNull(),
+    chatTitle: text("chat_title").notNull(),
+    chatUsername: text("chat_username"),
+    rewardPerJoin: integer("reward_per_join").notNull(),
+    targetJoins: integer("target_joins").notNull(),
+    completedCount: integer("completed_count").notNull().default(0),
+    feePercent: integer("fee_percent").notNull(),
+    feeAmount: integer("fee_amount").notNull().default(0),
+    escrowTotal: integer("escrow_total").notNull().default(0),
+    escrowRemaining: integer("escrow_remaining").notNull().default(0),
+    status: text("status").notNull().default("draft"),
+    reportCount: integer("report_count").notNull().default(0),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    index("social_campaigns_status_idx").on(table.status),
+    index("social_campaigns_owner_idx").on(table.ownerTelegramId),
+  ],
+);
+
+export const campaignDeposits = pgTable(
+  "campaign_deposits",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    amount: integer("amount").notNull(),
+    feeAmount: integer("fee_amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("campaign_deposits_campaign_idx").on(table.campaignId),
+  ],
+);
+
+export const socialTaskClaims = pgTable(
+  "social_task_claims",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("social_task_claims_campaign_user_idx").on(
+      table.campaignId,
+      table.telegramId,
+    ),
+  ],
+);
+
+export const campaignRefunds = pgTable(
+  "campaign_refunds",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("campaign_refunds_campaign_idx").on(table.campaignId),
+  ],
+);
+
+export const campaignReports = pgTable(
+  "campaign_reports",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    reporterTelegramId: text("reporter_telegram_id").notNull(),
+    reason: text("reason").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("campaign_reports_campaign_reporter_idx").on(
+      table.campaignId,
+      table.reporterTelegramId,
+    ),
+  ],
+);
+
+export const telegramBlocklist = pgTable("telegram_blocklist", {
+  telegramId: text("telegram_id").primaryKey(),
+  reason: text("reason").notNull(),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});

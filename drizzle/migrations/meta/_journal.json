@@ -15,6 +15,13 @@
       "when": 1798537204379,
       "tag": "0001_gorgeous_prodigy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798544220469,
+      "tag": "0002_youthful_polaris",
+      "breakpoints": true
     }
   ]
 }

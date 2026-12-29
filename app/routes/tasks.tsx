@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   IconCheck,
-  IconCoin,
   IconFriends,
   IconHome,
   IconListCheck,
@@ -12,9 +12,11 @@ import {
   IconSpeakerphone,
   IconUser,
   IconUsers,
-  IconWorld,
   IconX,
 } from "@tabler/icons-react";
+
+import { SocialCampaignCard } from "@/components/earn/SocialCampaignCard";
+import { socialApi, type SocialCampaign } from "@/lib/social";
 
 export function meta() {
   return [
@@ -29,18 +31,18 @@ const categories = [
   { id: "Bots", label: "Bots", icon: IconRobot },
 ] as const;
 
-const socialTasks = [
-  { name: "Eaning Hub", icon: IconWorld, tone: "blue" },
-  { name: "Free crypto hub", icon: IconCoin, tone: "purple" },
-  { name: "Free Crypto Earn", icon: IconPlayerPlay, tone: "gold" },
-];
-
 export default function TasksRoute() {
   const [category, setCategory] = useState<(typeof categories)[number]["id"]>("Social");
   const [message, setMessage] = useState("");
   const [softLight, setSoftLight] = useState(false);
-  const activeCategory = categories.find((item) => item.id === category)!;
-  const tasks = category === "Social" ? socialTasks : [];
+  const campaignsQuery = useQuery({
+    queryKey: ["social-campaigns"],
+    queryFn: () => socialApi<{ campaigns: SocialCampaign[] }>("campaigns"),
+    retry: false,
+  });
+  const campaigns = campaignsQuery.data?.campaigns ?? [];
+  const tasks = category === "Social" ? campaigns : [];
+  const doneCount = tasks.filter((task) => task.claimed).length;
 
   return (
     <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
@@ -62,7 +64,7 @@ export default function TasksRoute() {
 
           <div className="task-categories" aria-label="Task categories">
             {categories.map(({ id, label, icon: Icon }) => {
-              const count = id === "Social" ? socialTasks.length : 0;
+              const count = id === "Social" ? campaigns.length : 0;
               return (
                 <button key={id} className={`task-category ${category === id ? "active" : ""}`} aria-pressed={category === id} onClick={() => setCategory(id)}>
                   <span className="category-icon"><Icon size={23} stroke={1.8} /></span>
@@ -74,15 +76,17 @@ export default function TasksRoute() {
           </div>
 
           <section className="task-list" aria-live="polite">
-            <div className="task-list-heading"><h3><span />{category}</h3><span>0/{tasks.length} done</span></div>
-            {tasks.length ? tasks.map(({ name, icon: Icon, tone }) => (
-              <article className="task-card" key={name}>
-                <div className={`task-brand ${tone}`}><Icon size={28} stroke={1.8} /></div>
-                <div className="task-info"><h4>{name}</h4><span className="task-reward"><IconCoin size={17} /> +100</span></div>
-                <button className="task-start" onClick={() => setMessage("This task link is not connected yet.")}>Start</button>
-              </article>
+            <div className="task-list-heading"><h3><span />{category}</h3><span>{doneCount}/{tasks.length} done</span></div>
+            {category === "Social" && campaignsQuery.isError && (
+              <div className="task-empty">Could not load channel tasks. Open this app from Telegram.</div>
+            )}
+            {tasks.length ? tasks.map((campaign) => (
+              <SocialCampaignCard key={campaign.id} campaign={campaign} onMessage={setMessage} />
             )) : (
               <div className="task-empty">No {category.toLowerCase()} tasks yet</div>
+            )}
+            {category === "Social" && (
+              <Link to="/campaigns" className="task-start">Create a channel task</Link>
             )}
           </section>
         </div>
