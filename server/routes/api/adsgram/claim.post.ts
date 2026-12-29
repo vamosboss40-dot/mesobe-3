@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   if (user instanceof Response) return user;
 
   const parsed = z
-    .object({ adType: z.enum(["int", "task"]) })
+    .object({ adType: z.enum(["reward", "int", "task"]) })
     .safeParse(await event.req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Invalid request." }, 400);
 

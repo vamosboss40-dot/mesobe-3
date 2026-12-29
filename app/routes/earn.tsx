@@ -78,7 +78,7 @@ export default function EarnRoute() {
 
   async function confirmReward(adType: AdType, sessionId: string) {
     setMessage("Verifying your reward…");
-    if (adType === "task" || adType === "int") {
+    if (adType === "reward" || adType === "int" || adType === "task") {
       await mesobeApi("claim", { adType });
     } else if (status?.debug) {
       await mesobeApi("confirm", { adType });
