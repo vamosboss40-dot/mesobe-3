@@ -1,4 +1,5 @@
-import { and, count, eq, isNull, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { getRequestIP, type H3Event } from "h3";
 
 import {
   REFERRAL_QUALIFY_ADS,
@@ -7,7 +8,7 @@ import {
 import { getDb, schema } from "../db.js";
 import { getBotProfile } from "./telegram-bot.js";
 
-const { adViews, mesobeWallets, referrals, rewardEvents } = schema;
+const { adViews, clientIps, mesobeWallets, referrals, rewardEvents } = schema;
 
 type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -31,6 +32,19 @@ export async function recordReferral(inviteeId: string, referrerId: string) {
   });
 }
 
+export async function recordRequestIp(telegramId: string, event: H3Event) {
+  const ip = getRequestIP(event, { xForwardedFor: true });
+  if (!ip) return;
+  const now = Date.now();
+  await getDb()
+    .insert(clientIps)
+    .values({ telegramId, ip, lastSeenAt: now })
+    .onConflictDoUpdate({
+      target: [clientIps.telegramId, clientIps.ip],
+      set: { lastSeenAt: now },
+    });
+}
+
 export async function creditReferralIfQualified(
   tx: Tx,
   inviteeId: string,
@@ -43,6 +57,7 @@ export async function creditReferralIfQualified(
       and(
         eq(referrals.inviteeTelegramId, inviteeId),
         isNull(referrals.qualifiedAt),
+        isNull(referrals.blockedReason),
       ),
     );
   if (!referral) return;
@@ -55,6 +70,27 @@ export async function creditReferralIfQualified(
     );
   if ((watchedRow?.watched ?? 0) < REFERRAL_QUALIFY_ADS) return;
 
+  const referrerIps = tx
+    .select({ ip: clientIps.ip })
+    .from(clientIps)
+    .where(eq(clientIps.telegramId, referral.referrerTelegramId));
+  const [shared] = await tx
+    .select({ shared: count() })
+    .from(clientIps)
+    .where(
+      and(
+        eq(clientIps.telegramId, inviteeId),
+        inArray(clientIps.ip, referrerIps),
+      ),
+    );
+  if ((shared?.shared ?? 0) > 0) {
+    await tx
+      .update(referrals)
+      .set({ blockedReason: "shared_ip" })
+      .where(eq(referrals.inviteeTelegramId, inviteeId));
+    return;
+  }
+
   const [claimed] = await tx
     .update(referrals)
     .set({ qualifiedAt: now })
@@ -62,6 +98,7 @@ export async function creditReferralIfQualified(
       and(
         eq(referrals.inviteeTelegramId, inviteeId),
         isNull(referrals.qualifiedAt),
+        isNull(referrals.blockedReason),
       ),
     )
     .returning({ referrerTelegramId: referrals.referrerTelegramId });

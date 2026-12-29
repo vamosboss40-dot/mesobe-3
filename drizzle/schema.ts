@@ -7,6 +7,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
@@ -67,8 +68,22 @@ export const referrals = pgTable(
     referrerTelegramId: text("referrer_telegram_id").notNull(),
     createdAt: bigint("created_at", { mode: "number" }).notNull(),
     qualifiedAt: bigint("qualified_at", { mode: "number" }),
+    blockedReason: text("blocked_reason"),
   },
   (table) => [index("referrals_referrer_idx").on(table.referrerTelegramId)],
+);
+
+export const clientIps = pgTable(
+  "client_ips",
+  {
+    telegramId: text("telegram_id").notNull(),
+    ip: text("ip").notNull(),
+    lastSeenAt: bigint("last_seen_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.telegramId, table.ip] }),
+    index("client_ips_ip_idx").on(table.ip),
+  ],
 );
 
 export const socialCampaigns = pgTable(

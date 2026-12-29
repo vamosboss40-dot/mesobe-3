@@ -7,6 +7,7 @@ import {
   requireTelegramUser,
   startSession,
 } from "../../../lib/mesobe.js";
+import { recordRequestIp } from "../../../lib/referrals.js";
 
 const body = z.union([
   z.object({ adType: z.enum(["reward", "int", "task"]) }),
@@ -16,6 +17,7 @@ const body = z.union([
 export default defineEventHandler(async (event) => {
   const user = requireTelegramUser(event.req);
   if (user instanceof Response) return user;
+  await recordRequestIp(user, event);
 
   const parsed = body.safeParse(await event.req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Invalid request." }, 400);

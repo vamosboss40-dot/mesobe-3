@@ -92,6 +92,36 @@ describe("referrals", () => {
     expect(referral?.qualifiedAt).not.toBeNull();
   });
 
+  it("withholds the payout when the invitee shares an IP with the referrer", async () => {
+    await db()
+      .insert(schema.clientIps)
+      .values([
+        { telegramId: "7010", ip: "10.0.0.1", lastSeenAt: 1 },
+        { telegramId: "7011", ip: "10.0.0.1", lastSeenAt: 1 },
+      ]);
+    await recordReferral("7011", "7010");
+
+    const spy = vi.spyOn(Date, "now");
+    let now = Date.now();
+    try {
+      for (let watched = 1; watched <= REFERRAL_QUALIFY_ADS; watched++) {
+        now += 60_000;
+        spy.mockReturnValue(now);
+        await startSession("7011", "reward");
+        await creditPendingView("7011", "reward", "adsgram");
+      }
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(await balanceOf("7010")).toBe(0);
+    const [referral] = await db()
+      .select()
+      .from(schema.referrals)
+      .where(eq(schema.referrals.inviteeTelegramId, "7011"));
+    expect(referral).toMatchObject({ blockedReason: "shared_ip", qualifiedAt: null });
+  });
+
   it("does not record a referral for an invitee who already has a referral", async () => {
     await recordReferral(INVITEE, "7004");
     const rows = await db()

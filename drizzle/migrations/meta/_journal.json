@@ -36,6 +36,13 @@
       "when": 1798551243931,
       "tag": "0004_glossy_nightcrawler",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798551516965,
+      "tag": "0005_foamy_scourge",
+      "breakpoints": true
     }
   ]
 }
