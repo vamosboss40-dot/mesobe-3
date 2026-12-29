@@ -8,6 +8,7 @@ import {
   IconListCheck,
   IconMoon,
   IconPlayerPlay,
+  IconPlus,
   IconRobot,
   IconSpeakerphone,
   IconUser,
@@ -16,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 
 import { AdminNavLink } from "@/components/AdminNavLink";
+import { ChannelCampaigns } from "@/components/earn/ChannelCampaigns";
 import { SocialCampaignCard } from "@/components/earn/SocialCampaignCard";
 import { socialApi, type SocialCampaign } from "@/lib/social";
 
@@ -30,7 +32,7 @@ const categories = [
   { id: "Social", label: "Social", icon: IconSpeakerphone },
   { id: "Partner", label: "Partner", icon: IconFriends },
   { id: "Bots", label: "Bots", icon: IconRobot },
-  { id: "Ads", label: "Ad Tasks", icon: IconPlayerPlay },
+  { id: "AddTask", label: "Add Task", icon: IconPlus },
 ] as const;
 
 export default function TasksRoute() {
@@ -77,6 +79,9 @@ export default function TasksRoute() {
             })}
           </div>
 
+          {category === "AddTask" ? (
+            <ChannelCampaigns onMessage={setMessage} />
+          ) : (
           <section className="task-list" aria-live="polite">
             <div className="task-list-heading"><h3><span />{category}</h3><span>{doneCount}/{tasks.length} done</span></div>
             {category === "Social" && campaignsQuery.isError && (
@@ -84,16 +89,11 @@ export default function TasksRoute() {
             )}
             {tasks.length ? tasks.map((campaign) => (
               <SocialCampaignCard key={campaign.id} campaign={campaign} onMessage={setMessage} />
-            )) : category !== "Ads" && (
+            )) : (
               <div className="task-empty">No {category.toLowerCase()} tasks yet</div>
             )}
-            {category === "Social" && (
-              <Link to="/campaigns" className="task-start">Create a channel task</Link>
-            )}
-            {category === "Ads" && (
-              <Link to="/earn" className="task-start">Watch ad task on Earn</Link>
-            )}
           </section>
+          )}
         </div>
 
         <nav className="bottom-nav" aria-label="Main navigation">
