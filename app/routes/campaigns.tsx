@@ -7,6 +7,7 @@ import {
   type CampaignStatus,
   type OwnedCampaign,
 } from "@/lib/social";
+import { CHANNEL_JOIN_REWARD_MESOBE } from "../../shared/economics";
 
 export function meta() {
   return [
@@ -27,7 +28,6 @@ const STATUS_LABELS: Record<CampaignStatus, string> = {
 export default function CampaignsRoute() {
   const queryClient = useQueryClient();
   const [chat, setChat] = useState("");
-  const [rewardPerJoin, setRewardPerJoin] = useState(10);
   const [targetJoins, setTargetJoins] = useState(100);
   const [message, setMessage] = useState("");
 
@@ -38,7 +38,7 @@ export default function CampaignsRoute() {
     retry: false,
   });
   const feePercent = mine.data?.feePercent ?? 0;
-  const escrow = rewardPerJoin * targetJoins;
+  const escrow = CHANNEL_JOIN_REWARD_MESOBE * targetJoins;
   const fee = Math.floor((escrow * feePercent) / 100);
 
   const act = useMutation({
@@ -54,7 +54,7 @@ export default function CampaignsRoute() {
 
   const create = useMutation({
     mutationFn: () =>
-      socialApi<unknown>("campaigns", { chat, rewardPerJoin, targetJoins }),
+      socialApi<unknown>("campaigns", { chat, targetJoins }),
     onSuccess: () => {
       setMessage("Channel verified. Fund the escrow to activate the task.");
       setChat("");
@@ -87,10 +87,7 @@ export default function CampaignsRoute() {
                 Channel @username or chat ID
                 <input value={chat} onChange={(event) => setChat(event.target.value)} placeholder="@yourchannel" required />
               </label>
-              <label>
-                Reward per join (MESOBE)
-                <input type="number" min={1} max={1000} value={rewardPerJoin} onChange={(event) => setRewardPerJoin(Number(event.target.value))} required />
-              </label>
+              <p>Reward per join: {CHANNEL_JOIN_REWARD_MESOBE} MESOBE (about 0.5 ETB)</p>
               <label>
                 Target joins
                 <input type="number" min={1} max={10000} value={targetJoins} onChange={(event) => setTargetJoins(Number(event.target.value))} required />

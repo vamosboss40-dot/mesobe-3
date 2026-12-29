@@ -6,7 +6,6 @@ import { createCampaign, respond } from "../../../../lib/social.js";
 
 const body = z.object({
   chat: z.string().trim().min(1).max(200),
-  rewardPerJoin: z.number().int().min(1).max(1000),
   targetJoins: z.number().int().min(1).max(10000),
 });
 

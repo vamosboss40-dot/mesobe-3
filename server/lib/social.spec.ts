@@ -74,7 +74,6 @@ describe("social campaign escrow", () => {
   it("creates a draft, funds escrow with fee, and activates it", async () => {
     const campaign = await createCampaign(OWNER, {
       chat: "https://t.me/testchan",
-      rewardPerJoin: 10,
       targetJoins: 2,
     });
     expect(campaign.status).toBe("draft");
@@ -82,11 +81,11 @@ describe("social campaign escrow", () => {
     const funded = await fundCampaign(OWNER, campaign.id);
     expect(funded).toMatchObject({
       status: "active",
-      escrowTotal: 20,
-      escrowRemaining: 20,
-      feeAmount: 2,
+      escrowTotal: 54,
+      escrowRemaining: 54,
+      feeAmount: 5,
     });
-    expect(await balanceOf(OWNER)).toBe(978);
+    expect(await balanceOf(OWNER)).toBe(941);
 
     await expect(fundCampaign(OWNER, campaign.id)).rejects.toThrow(
       "already funded",
@@ -101,7 +100,7 @@ describe("social campaign escrow", () => {
 
     expect(await claimJoinReward(MEMBER_B, campaign!.id)).toEqual({
       credited: true,
-      reward: 10,
+      reward: 27,
     });
     hoisted.statuses.set("-1001:444", "left");
     expect(await claimJoinReward("444", campaign!.id)).toEqual({
@@ -117,8 +116,8 @@ describe("social campaign escrow", () => {
       .select()
       .from(socialCampaigns)
       .where(eq(socialCampaigns.id, campaign!.id));
-    expect(after).toMatchObject({ escrowRemaining: 10, completedCount: 1 });
-    expect(await balanceOf(MEMBER_B)).toBe(10);
+    expect(after).toMatchObject({ escrowRemaining: 27, completedCount: 1 });
+    expect(await balanceOf(MEMBER_B)).toBe(27);
   });
 
   it("completes at target and refunds leftover escrow exactly once", async () => {
@@ -142,7 +141,6 @@ describe("social campaign escrow", () => {
 
     const second = await createCampaign(OWNER, {
       chat: "@testchan",
-      rewardPerJoin: 10,
       targetJoins: 3,
     });
     await fundCampaign(OWNER, second.id);
@@ -151,11 +149,11 @@ describe("social campaign escrow", () => {
     });
     await changeCampaignStatus(OWNER, second.id, "cancel");
 
-    expect(await claimRefund(OWNER, second.id)).toEqual({ refunded: 20 });
+    expect(await claimRefund(OWNER, second.id)).toEqual({ refunded: 54 });
     await expect(claimRefund(OWNER, second.id)).rejects.toThrow(
       "Nothing to refund",
     );
-    expect(await balanceOf(OWNER)).toBe(978 - 33 + 20);
+    expect(await balanceOf(OWNER)).toBe(941 - 89 + 54);
   });
 
   it("writes one ledger row per funding, claim, and refund", async () => {
@@ -179,7 +177,6 @@ describe("social campaign escrow", () => {
   it("flags a campaign after repeated reports from different users", async () => {
     const campaign = await createCampaign(OWNER, {
       chat: "@testchan",
-      rewardPerJoin: 1,
       targetJoins: 1,
     });
     await fundCampaign(OWNER, campaign.id);

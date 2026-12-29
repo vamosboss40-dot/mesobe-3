@@ -140,12 +140,12 @@ describe("wallet deposits, swaps, rate limit, and campaign gate", () => {
   it("blocks campaign creation until the MESOBE balance covers escrow and fee", async () => {
     await fundWallet("901", { balance: 0 });
     await expect(
-      createCampaign("901", { chat: "@gatechan", rewardPerJoin: 10, targetJoins: 2 }),
+      createCampaign("901", { chat: "@gatechan", targetJoins: 2 }),
     ).rejects.toThrow("Top up");
 
     await fundWallet("901", { balance: 1000 });
     await expect(
-      createCampaign("901", { chat: "@gatechan", rewardPerJoin: 10, targetJoins: 2 }),
-    ).resolves.toMatchObject({ rewardPerJoin: 10 });
+      createCampaign("901", { chat: "@gatechan", targetJoins: 2 }),
+    ).resolves.toMatchObject({ rewardPerJoin: 27 });
   });
 });

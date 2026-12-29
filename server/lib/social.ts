@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 
+import { CHANNEL_JOIN_REWARD_MESOBE } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 import { json } from "./mesobe.js";
 import { takeRateLimit } from "./rate-limit.js";
@@ -129,10 +130,10 @@ async function statusOrNull(chatId: string, userId: string) {
 
 export async function createCampaign(
   owner: string,
-  input: { chat: string; rewardPerJoin: number; targetJoins: number },
+  input: { chat: string; targetJoins: number },
 ) {
   await assertNotBlocked(owner);
-  const escrow = input.rewardPerJoin * input.targetJoins;
+  const escrow = CHANNEL_JOIN_REWARD_MESOBE * input.targetJoins;
   const needed = escrow + Math.floor((escrow * platformFeePercent()) / 100);
   const [wallet] = await getDb()
     .select({ balance: mesobeWallets.balance })
@@ -182,7 +183,7 @@ export async function createCampaign(
       chatId,
       chatTitle: chat.title ?? ref,
       chatUsername: chat.username ?? null,
-      rewardPerJoin: input.rewardPerJoin,
+      rewardPerJoin: CHANNEL_JOIN_REWARD_MESOBE,
       targetJoins: input.targetJoins,
       feePercent: platformFeePercent(),
       createdAt: now,
