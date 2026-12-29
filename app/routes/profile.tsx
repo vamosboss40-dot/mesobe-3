@@ -1,0 +1,120 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import {
+  IconArrowsExchange,
+  IconCheck,
+  IconExternalLink,
+  IconHome,
+  IconHistory,
+  IconListCheck,
+  IconMoon,
+  IconPlayerPlay,
+  IconTicket,
+  IconUser,
+  IconUsers,
+  IconWallet,
+  IconX,
+} from "@tabler/icons-react";
+
+import { melonToUsdt, useMelonStatus } from "@/lib/melon";
+
+export function meta() {
+  return [
+    { title: "Profile · Melon Earn V2" },
+    { name: "description", content: "Your Melon Earn account and wallet" },
+  ];
+}
+
+const walletItems = [
+  { title: "Withdraw", detail: "Min 0.03 USDT · BEP20", icon: IconWallet, tone: "green" },
+  { title: "Convert MELON", detail: "Min 2,000 MELON → USDT", icon: IconArrowsExchange, tone: "yellow" },
+  { title: "Set wallet", detail: "USDT BEP20 address", icon: IconTicket, tone: "purple" },
+  { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red" },
+];
+
+const helpItems = [
+  { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green" },
+  { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red" },
+];
+
+export default function ProfileRoute() {
+  const balance = useMelonStatus().data?.balance;
+  const [darkMode, setDarkMode] = useState(true);
+  const [message, setMessage] = useState("");
+
+  return (
+    <main className={`melon-app ${darkMode ? "" : "melon-soft"}`}>
+      <div className="app-shell">
+        <header className="top-bar">
+          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setDarkMode(!darkMode)}><IconMoon size={21} /></button></div>
+        </header>
+        <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
+
+        <div className="content profile-content">
+          <section className="holiday-banner">
+            <span className="holiday-mark" aria-hidden="true">🍉</span>
+            <div className="holiday-copy"><span>MELON EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MELON.</p></div>
+            <span className="holiday-tree" aria-hidden="true">🎄</span>
+          </section>
+
+          <section className="profile-intro"><span className="tasks-eyebrow"><span>🍉</span> YOUR ACCOUNT</span><h2>Profile</h2></section>
+
+          <section className="profile-account">
+            <span className="account-avatar" aria-hidden="true">🍉</span>
+            <div className="account-identity"><strong>BGI $LEVY</strong><span>ID 8228419622</span></div>
+            <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined ? "—" : melonToUsdt(balance).toFixed(5)} USDT</span></div>
+          </section>
+
+          <section className="profile-section">
+            <h3 className="profile-section-heading"><span />WALLET</h3>
+            <div className="profile-menu">
+              {walletItems.map(({ title, detail, icon: Icon, tone }) => (
+                <button className="profile-row" key={title} onClick={() => setMessage(`${title} is not connected yet.`)}>
+                  <span className={`profile-row-icon ${tone}`}><Icon size={25} stroke={1.8} /></span>
+                  <span className="profile-row-copy"><strong>{title}</strong><span>{detail}</span></span>
+                  <span className="profile-chevron">›</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="profile-section community-section">
+            <h3 className="profile-section-heading"><span />COMMUNITY</h3>
+            <div className="profile-menu">
+              <button className="profile-row" aria-pressed={darkMode} onClick={() => setDarkMode(!darkMode)}>
+                <span className="profile-row-icon moon-row"><IconMoon size={25} /></span>
+                <span className="profile-row-copy"><strong>Dark mode</strong><span>{darkMode ? "On" : "Off"}</span></span>
+                <span className={`theme-switch ${darkMode ? "on" : ""}`} aria-hidden="true"><span /></span>
+              </button>
+            </div>
+          </section>
+
+          <section className="profile-section help-section">
+            <h3 className="profile-section-heading"><span />HELP &amp; LINKS</h3>
+            <div className="profile-menu">
+              {helpItems.map(({ title, detail, icon: Icon, tone }) => (
+                <button className="profile-row" key={title} onClick={() => setMessage(`${title} link is not set up yet.`)}>
+                  <span className={`profile-row-icon ${tone}`}><Icon size={25} stroke={1.8} /></span>
+                  <span className="profile-row-copy"><strong>{title}</strong><span>{detail}</span></span>
+                  <IconExternalLink className="external-link-icon" size={22} />
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <footer className="profile-footer"><span>🍉</span> Melon Earn v2.0</footer>
+        </div>
+
+        <nav className="bottom-nav" aria-label="Main navigation">
+          <Link to="/"><IconHome size={23} stroke={1.8} /><span>Home</span></Link>
+          <Link to="/tasks"><IconListCheck size={23} stroke={1.8} /><span>Tasks</span></Link>
+          <Link to="/earn"><IconPlayerPlay size={23} stroke={1.8} /><span>Earn</span></Link>
+          <Link to="/refer"><IconUsers size={23} stroke={1.8} /><span>Refer</span></Link>
+          <Link to="/profile" className="selected" aria-current="page"><IconUser size={23} stroke={1.8} /><span>Profile</span></Link>
+        </nav>
+      </div>
+      {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}
+    </main>
+  );
+}

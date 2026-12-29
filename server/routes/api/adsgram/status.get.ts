@@ -1,0 +1,15 @@
+import { defineEventHandler, getQuery } from "h3";
+
+import { getStatus, json, requireTelegramUser } from "../../../lib/melon.js";
+
+export default defineEventHandler(async (event) => {
+  const user = requireTelegramUser(event.req);
+  if (user instanceof Response) return user;
+  const { sessionId } = getQuery(event);
+  return json(
+    await getStatus(
+      user,
+      typeof sessionId === "string" ? sessionId : undefined,
+    ),
+  );
+});

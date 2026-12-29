@@ -1,0 +1,244 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+import { and, asc, eq, gt, sql } from "drizzle-orm";
+
+import type { AdType, MelonStatus } from "../../shared/adsgram.js";
+import { getDb, schema } from "../db.js";
+
+const { melonWallets, adViews } = schema;
+
+const CAP_WINDOW_MS = 12 * 60 * 60 * 1000;
+const TASK_COOLDOWN_MS = 2 * 60 * 1000;
+const REPLAY_GAP_MS = 10 * 1000;
+const INIT_DATA_MAX_AGE_S = 24 * 60 * 60;
+
+const RULES: Record<
+  AdType,
+  { reward: number; cap: number | null; sessionMs: number }
+> = {
+  reward: { reward: 40, cap: 25, sessionMs: 10 * 60 * 1000 },
+  int: { reward: 30, cap: 25, sessionMs: 10 * 60 * 1000 },
+  task: { reward: 20, cap: null, sessionMs: 60 * 60 * 1000 },
+};
+
+export const AD_TYPES = Object.keys(RULES) as AdType[];
+
+export function adsgramConfig() {
+  return {
+    blockIds: {
+      reward: process.env.ADSGRAM_REWARD_BLOCK_ID?.trim() ?? "", // config-ok: deploy setting
+      int: process.env.ADSGRAM_INT_BLOCK_ID?.trim() ?? "", // config-ok: deploy setting
+      task: process.env.ADSGRAM_TASK_BLOCK_ID?.trim() ?? "", // config-ok: deploy setting
+    },
+    debug: process.env.ADSGRAM_DEBUG === "true", // config-ok: deploy setting
+  };
+}
+
+export function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "content-type": "application/json",
+      "cache-control": "no-store",
+    },
+  });
+}
+
+export function safeEqual(a: string, b: string) {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  return left.length === right.length && timingSafeEqual(left, right);
+}
+
+/** Telegram user id from signed Mini App initData, or an error Response. */
+export function requireTelegramUser(request: {
+  headers: Headers;
+}): string | Response {
+  const botToken = process.env.TELEGRAM_BOT_TOKEN; // config-ok: deploy secret
+  if (!botToken) return json({ error: "Rewards are not set up yet." }, 503);
+
+  const denied = json({ error: "Open this app from Telegram to earn." }, 401);
+  const params = new URLSearchParams(
+    request.headers.get("x-telegram-init-data") ?? "",
+  );
+  const hash = params.get("hash");
+  if (!hash) return denied;
+  params.delete("hash");
+
+  const checkString = [...params]
+    .map(([key, value]) => `${key}=${value}`)
+    .sort()
+    .join("\n");
+  const key = createHmac("sha256", "WebAppData").update(botToken).digest();
+  const expected = createHmac("sha256", key).update(checkString).digest("hex");
+  if (!safeEqual(hash, expected)) return denied;
+
+  const age = Date.now() / 1000 - Number(params.get("auth_date"));
+  if (!(age < INIT_DATA_MAX_AGE_S)) return denied;
+
+  try {
+    const id = JSON.parse(params.get("user") ?? "")?.id;
+    return Number.isSafeInteger(id) ? String(id) : denied;
+  } catch {
+    return denied;
+  }
+}
+
+async function getWallet(telegramId: string) {
+  const db = getDb();
+  await db.insert(melonWallets).values({ telegramId }).onConflictDoNothing();
+  const [wallet] = await db
+    .select()
+    .from(melonWallets)
+    .where(eq(melonWallets.telegramId, telegramId));
+  return wallet;
+}
+
+async function recentCredits(telegramId: string, adType: AdType, now: number) {
+  return getDb()
+    .select({ creditedAt: adViews.creditedAt })
+    .from(adViews)
+    .where(
+      and(
+        eq(adViews.telegramId, telegramId),
+        eq(adViews.adType, adType),
+        gt(adViews.creditedAt, now - CAP_WINDOW_MS),
+      ),
+    )
+    .orderBy(asc(adViews.creditedAt));
+}
+
+export async function getStatus(
+  telegramId: string,
+  sessionId?: string,
+): Promise<MelonStatus> {
+  const now = Date.now();
+  const { blockIds, debug } = adsgramConfig();
+  const wallet = await getWallet(telegramId);
+
+  const offers = {} as MelonStatus["offers"];
+  for (const adType of AD_TYPES) {
+    const { reward, cap } = RULES[adType];
+    const credits = await recentCredits(telegramId, adType, now);
+    const full = cap !== null && credits.length >= cap;
+    offers[adType] = {
+      blockId: blockIds[adType],
+      reward,
+      cap,
+      used: credits.length,
+      resetsAt: full ? credits[0].creditedAt! + CAP_WINDOW_MS : null,
+    };
+  }
+
+  let sessionStatus: string | null = null;
+  if (sessionId) {
+    const [view] = await getDb()
+      .select({ status: adViews.status })
+      .from(adViews)
+      .where(
+        and(eq(adViews.id, sessionId), eq(adViews.telegramId, telegramId)),
+      );
+    sessionStatus = view?.status ?? null;
+  }
+
+  return {
+    balance: wallet.balance,
+    debug,
+    serverNow: now,
+    nextTaskAvailableAt: wallet.nextTaskAvailableAt,
+    offers,
+    sessionStatus,
+  };
+}
+
+export async function startSession(telegramId: string, adType: AdType) {
+  const now = Date.now();
+  const { reward, cap, sessionMs } = RULES[adType];
+  if (!adsgramConfig().blockIds[adType]) {
+    return json({ error: "This ad is not set up yet." }, 503);
+  }
+
+  const wallet = await getWallet(telegramId);
+  if (adType === "task" && wallet.nextTaskAvailableAt > now) {
+    return json({ error: "Please wait for the 2-minute break to end." }, 429);
+  }
+  if (
+    cap !== null &&
+    (await recentCredits(telegramId, adType, now)).length >= cap
+  ) {
+    return json({ error: "You reached the 12h limit for this ad." }, 429);
+  }
+
+  const sessionId = crypto.randomUUID();
+  await getDb().transaction(async (tx) => {
+    await tx
+      .update(adViews)
+      .set({ status: "cancelled" })
+      .where(
+        and(
+          eq(adViews.telegramId, telegramId),
+          eq(adViews.adType, adType),
+          eq(adViews.status, "pending"),
+        ),
+      );
+    await tx.insert(adViews).values({
+      id: sessionId,
+      telegramId,
+      adType,
+      reward,
+      createdAt: now,
+      expiresAt: now + sessionMs,
+    });
+  });
+  return json({ sessionId });
+}
+
+export async function cancelSession(telegramId: string, sessionId: string) {
+  await getDb()
+    .update(adViews)
+    .set({ status: "cancelled" })
+    .where(
+      and(
+        eq(adViews.id, sessionId),
+        eq(adViews.telegramId, telegramId),
+        eq(adViews.status, "pending"),
+      ),
+    );
+}
+
+/** Credits the user's one open session of this type. Safe to call repeatedly. */
+export async function creditPendingView(telegramId: string, adType: AdType) {
+  const now = Date.now();
+  const { cap } = RULES[adType];
+  const credits = await recentCredits(telegramId, adType, now);
+  const last = credits.at(-1)?.creditedAt ?? 0;
+  if (now - last < REPLAY_GAP_MS) return false;
+  if (cap !== null && credits.length >= cap) return false;
+
+  return getDb().transaction(async (tx) => {
+    const [view] = await tx
+      .update(adViews)
+      .set({ status: "credited", creditedAt: now })
+      .where(
+        and(
+          eq(adViews.telegramId, telegramId),
+          eq(adViews.adType, adType),
+          eq(adViews.status, "pending"),
+          gt(adViews.expiresAt, now),
+        ),
+      )
+      .returning({ reward: adViews.reward });
+    if (!view) return false;
+
+    await tx
+      .update(melonWallets)
+      .set({
+        balance: sql`${melonWallets.balance} + ${view.reward}`,
+        ...(adType === "task"
+          ? { nextTaskAvailableAt: now + TASK_COOLDOWN_MS }
+          : {}),
+      })
+      .where(eq(melonWallets.telegramId, telegramId));
+    return true;
+  });
+}

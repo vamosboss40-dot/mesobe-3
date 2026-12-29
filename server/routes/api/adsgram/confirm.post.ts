@@ -1,0 +1,23 @@
+import { defineEventHandler } from "h3";
+import { z } from "zod";
+
+import {
+  adsgramConfig,
+  creditPendingView,
+  json,
+  requireTelegramUser,
+} from "../../../lib/melon.js";
+
+// Adsgram sends no reward callback for test ads, so this stands in for it.
+export default defineEventHandler(async (event) => {
+  if (!adsgramConfig().debug) return json({ error: "Not found." }, 404);
+  const user = requireTelegramUser(event.req);
+  if (user instanceof Response) return user;
+
+  const parsed = z
+    .object({ adType: z.enum(["reward", "int", "task"]) })
+    .safeParse(await event.req.json().catch(() => null));
+  if (!parsed.success) return json({ error: "Invalid request." }, 400);
+
+  return json({ credited: await creditPendingView(user, parsed.data.adType) });
+});

@@ -1,0 +1,28 @@
+import { defineEventHandler } from "h3";
+import { z } from "zod";
+
+import {
+  cancelSession,
+  json,
+  requireTelegramUser,
+  startSession,
+} from "../../../lib/melon.js";
+
+const body = z.union([
+  z.object({ adType: z.enum(["reward", "int", "task"]) }),
+  z.object({ cancelSessionId: z.string().uuid() }),
+]);
+
+export default defineEventHandler(async (event) => {
+  const user = requireTelegramUser(event.req);
+  if (user instanceof Response) return user;
+
+  const parsed = body.safeParse(await event.req.json().catch(() => null));
+  if (!parsed.success) return json({ error: "Invalid request." }, 400);
+
+  if ("cancelSessionId" in parsed.data) {
+    await cancelSession(user, parsed.data.cancelSessionId);
+    return json({ ok: true });
+  }
+  return startSession(user, parsed.data.adType);
+});
