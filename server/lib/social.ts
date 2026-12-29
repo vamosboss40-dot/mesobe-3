@@ -3,6 +3,7 @@ import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import { CHANNEL_JOIN_REWARD_MESOBE } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 import { json } from "./mesobe.js";
+import { creditReferrerCommission } from "./referrals.js";
 import { takeRateLimit } from "./rate-limit.js";
 import {
   getBotId,
@@ -511,6 +512,7 @@ export async function claimJoinReward(telegramId: string, id: string) {
         source: "telegram_join",
         amount: reward,
       });
+      await creditReferrerCommission(tx, telegramId, reward, `social:${claimId}`);
     });
   } catch (error) {
     if (error instanceof Skip) return { credited: false, reason: error.reason };

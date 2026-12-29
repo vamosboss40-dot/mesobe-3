@@ -9,7 +9,7 @@ import {
 } from "../../shared/games.js";
 import { ETB_PER_MESOBE, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
-import { creditReferralIfQualified } from "./referrals.js";
+import { creditReferralIfQualified, creditReferrerCommission } from "./referrals.js";
 
 const { mesobeWallets, adViews, rewardEvents } = schema;
 
@@ -310,6 +310,7 @@ export async function creditPendingView(
           : {}),
       })
       .where(eq(mesobeWallets.telegramId, telegramId));
+    await creditReferrerCommission(tx, telegramId, view.reward, view.id);
     await creditReferralIfQualified(tx, telegramId, now);
     return true;
   });

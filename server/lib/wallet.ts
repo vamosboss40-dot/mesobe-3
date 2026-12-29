@@ -3,6 +3,7 @@ import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { ETB_PER_AD, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 import { json, requireTelegramUser } from "./mesobe.js";
+import { creditReferrerCommission } from "./referrals.js";
 
 const {
   dailyBonusClaims,
@@ -534,6 +535,7 @@ export async function redeemCode(telegramId: string, rawCode: string) {
       currency: "MESOBE",
       amount: row.amountMesobe,
     });
+    await creditReferrerCommission(tx, telegramId, row.amountMesobe, `redeem:${code}:${telegramId}`);
     return { credited: row.amountMesobe };
   });
 }
@@ -576,6 +578,7 @@ export async function claimDailyBonus(telegramId: string) {
       currency: "MESOBE",
       amount: DAILY_BONUS_MESOBE,
     });
+    await creditReferrerCommission(tx, telegramId, DAILY_BONUS_MESOBE, `daily:${day}:${telegramId}`);
     return { credited: DAILY_BONUS_MESOBE };
   });
 }

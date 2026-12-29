@@ -14,6 +14,7 @@ import {
 } from "../../shared/games.js";
 import { getDb, schema } from "../db.js";
 import { spinUnlocksToday } from "./mesobe.js";
+import { creditReferrerCommission } from "./referrals.js";
 import {
   ensureWallet,
   WalletError,
@@ -121,6 +122,7 @@ export async function spinWheel(telegramId: string) {
       currency: "MESOBE",
       amount: SPIN_REWARD_MESOBE,
     });
+    await creditReferrerCommission(tx, telegramId, SPIN_REWARD_MESOBE, `spin:${telegramId}:${day}:${spinNumber}`);
     return { credited: SPIN_REWARD_MESOBE };
   });
 }
@@ -160,6 +162,7 @@ export async function openLuckyBox(telegramId: string) {
       currency: "MESOBE",
       amount,
     });
+    await creditReferrerCommission(tx, telegramId, amount, `lucky:${telegramId}:${boxNumber}`);
     return { credited: amount };
   });
 }

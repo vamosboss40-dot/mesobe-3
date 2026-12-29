@@ -1,7 +1,8 @@
-import { and, count, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import { getRequestIP, type H3Event } from "h3";
 
 import {
+  REFERRAL_COMMISSION_PERCENT,
   REFERRAL_QUALIFY_ADS,
   REFERRAL_REWARD_MESOBE,
 } from "../../shared/economics.js";
@@ -133,6 +134,46 @@ export async function creditReferralIfQualified(
     .onConflictDoUpdate({
       target: mesobeWallets.telegramId,
       set: { balance: sql`${mesobeWallets.balance} + ${REFERRAL_REWARD_MESOBE}` },
+    });
+}
+
+export async function creditReferrerCommission(
+  tx: Tx,
+  inviteeId: string,
+  amount: number,
+  sourceKey: string,
+) {
+  const commission = Math.floor((amount * REFERRAL_COMMISSION_PERCENT) / 100);
+  if (commission <= 0) return;
+
+  const [referral] = await tx
+    .select({ referrerTelegramId: referrals.referrerTelegramId })
+    .from(referrals)
+    .where(
+      and(
+        eq(referrals.inviteeTelegramId, inviteeId),
+        isNotNull(referrals.qualifiedAt),
+        isNull(referrals.blockedReason),
+      ),
+    );
+  if (!referral) return;
+
+  const now = Date.now();
+  await tx.insert(rewardEvents).values({
+    id: crypto.randomUUID(),
+    eventKey: `commission:${sourceKey}`,
+    telegramId: referral.referrerTelegramId,
+    adType: "commission",
+    source: "commission",
+    amount: commission,
+    createdAt: now,
+  });
+  await tx
+    .insert(mesobeWallets)
+    .values({ telegramId: referral.referrerTelegramId, balance: commission })
+    .onConflictDoUpdate({
+      target: mesobeWallets.telegramId,
+      set: { balance: sql`${mesobeWallets.balance} + ${commission}` },
     });
 }
 

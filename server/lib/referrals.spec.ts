@@ -17,7 +17,12 @@ vi.mock("../db.js", async () => {
 const { creditPendingView, startSession } = await import("./mesobe.js");
 const { recordReferral } = await import("./referrals.js");
 const { schema } = await import("../db.js");
-const { REFERRAL_QUALIFY_ADS, REFERRAL_REWARD_MESOBE } = await import(
+const {
+  MESOBE_PER_AD,
+  REFERRAL_COMMISSION_PERCENT,
+  REFERRAL_QUALIFY_ADS,
+  REFERRAL_REWARD_MESOBE,
+} = await import(
   "../../shared/economics.js"
 );
 
@@ -66,9 +71,13 @@ describe("referrals", () => {
         expect(await creditPendingView(INVITEE, "reward", "adsgram")).toBe(
           true,
         );
-        expect(await balanceOf(REFERRER)).toBe(
-          watched >= REFERRAL_QUALIFY_ADS ? REFERRAL_REWARD_MESOBE : 0,
-        );
+        const expected =
+          watched === REFERRAL_QUALIFY_ADS
+            ? REFERRAL_REWARD_MESOBE
+            : watched > REFERRAL_QUALIFY_ADS
+              ? REFERRAL_REWARD_MESOBE + Math.floor((MESOBE_PER_AD * REFERRAL_COMMISSION_PERCENT) / 100)
+              : 0;
+        expect(await balanceOf(REFERRER)).toBe(expected);
       }
     } finally {
       spy.mockRestore();

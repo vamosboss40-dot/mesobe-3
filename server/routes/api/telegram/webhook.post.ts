@@ -21,10 +21,10 @@ const WELCOME_TEXT = [
   "📢 ቻናል ይቀላቀሉ — የቴሌግራም ቻናሎችን ሲቀላቀሉ ሽልማት ያግኙ",
   "🎁 ዴይሊ ቦነስ — በየቀኑ ነጻ ቦነስ ይሰብስቡ",
   "🎡 ስፒን እና 🎁 ላኪ ቦክስ — እድልዎን ይሞክሩ",
-  "👥 ጓደኛ ይጋብዙ — ለእያንዳንዱ ጋባዥ ሽልማት ያግኙ",
+  "👥 ጓደኛ ይጋብዙ — ከሚጋብዟቸው ሰዎች ገቢ 20% ኮሚሽን ያግኙ",
   "💱 መቀየር እና ማውጣት — ያገኙትን ወደ ETB ወይም USDT ይቀይሩ",
   "",
-  "Welcome to Mesobe Earn! Earn MESOBE by watching ads, joining channels, claiming your daily bonus, spinning, and inviting friends.",
+  "Welcome to Mesobe Earn! Earn MESOBE by watching ads, joining channels, claiming your daily bonus, spinning, and inviting friends (earn 20% of your invitees' earnings).",
   "",
   "👇 ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ",
 ].join("\n");
