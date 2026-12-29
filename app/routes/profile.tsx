@@ -26,9 +26,10 @@ export function meta() {
 }
 
 const walletItems = [
-  { title: "Convert to USDT", detail: "Swap your ETB balance to USDT", icon: IconArrowsExchange, tone: "yellow" },
-  { title: "Withdraw", detail: "Withdraw USDT only", icon: IconWallet, tone: "green" },
-  { title: "Set wallet", detail: "Your USDT payout wallet", icon: IconTicket, tone: "purple" },
+  { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow" },
+  { title: "Withdraw ETB", detail: "Min 100 ETB", icon: IconWallet, tone: "green" },
+  { title: "Withdraw USDT", detail: "Min 0.5 USDT", icon: IconWallet, tone: "green" },
+  { title: "Set wallet", detail: "Payout details for ETB and USDT", icon: IconTicket, tone: "purple" },
   { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red" },
 ];
 
