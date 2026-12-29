@@ -32,7 +32,7 @@ const categories = [
   { id: "Social", label: "Social", icon: IconSpeakerphone },
   { id: "Partner", label: "Partner", icon: IconFriends },
   { id: "Bots", label: "Bots", icon: IconRobot },
-  { id: "AddTask", label: "Add Task", icon: IconPlus },
+  { id: "AddCamp", label: "Add camp", icon: IconPlus },
 ] as const;
 
 export default function TasksRoute() {
@@ -79,7 +79,7 @@ export default function TasksRoute() {
             })}
           </div>
 
-          {category === "AddTask" ? (
+          {category === "AddCamp" ? (
             <ChannelCampaigns onMessage={setMessage} />
           ) : (
           <section className="task-list" aria-live="polite">
