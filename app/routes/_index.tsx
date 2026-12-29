@@ -29,7 +29,7 @@ export default function HomeRoute() {
   const [message, setMessage] = useState("");
   const [code, setCode] = useState("");
   const [softLight, setSoftLight] = useState(false);
-  const [walletOpen, setWalletOpen] = useState(false);
+  const [walletTab, setWalletTab] = useState<"swap" | "withdraw" | null>(null);
 
   const status = useMesobeStatus().data;
   const balance = status?.balance;
@@ -59,8 +59,8 @@ export default function HomeRoute() {
             <p className="exchange-rate">1 MESOBE = {status ? status.rate.etbPerMesobe.toFixed(5) : "—"} ETB</p>
             <div className="quick-actions">
               <button onClick={() => comingSoon("Earn")}><span className="action-icon active"><IconPlayerPlay /></span><span>Earn</span></button>
-              <button onClick={() => comingSoon("Convert")}><span className="action-icon"><IconArrowsExchange /></span><span>Convert</span></button>
-              <button onClick={() => setWalletOpen(true)}><span className="action-icon"><IconDownload /></span><span>Withdraw</span></button>
+              <button onClick={() => setWalletTab("swap")}><span className="action-icon"><IconArrowsExchange /></span><span>Convert</span></button>
+              <button onClick={() => setWalletTab("withdraw")}><span className="action-icon"><IconDownload /></span><span>Withdraw</span></button>
             </div>
           </section>
 
@@ -87,7 +87,7 @@ export default function HomeRoute() {
 
         <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({ label, icon: Icon }) => label === "Home" || label === "Tasks" || label === "Earn" || label === "Refer" || label === "Profile" ? <Link key={label} to={label === "Home" ? "/" : label === "Tasks" ? "/tasks" : label === "Earn" ? "/earn" : label === "Refer" ? "/refer" : "/profile"} className={label === "Home" ? "selected" : ""} aria-current={label === "Home" ? "page" : undefined} onClick={() => label === "Home" && window.scrollTo({ top: 0, behavior: "smooth" })}><Icon size={23} stroke={1.8} /><span>{label}</span></Link> : <button key={label} onClick={() => comingSoon(label)}><Icon size={23} stroke={1.8} /><span>{label}</span></button>)}<AdminNavLink /></nav>
       </div>
-      <WalletSheet key={walletOpen ? "open" : "closed"} open={walletOpen} initialTab="withdraw" onClose={() => setWalletOpen(false)} />
+      <WalletSheet key={walletTab ?? "closed"} open={walletTab !== null} initialTab={walletTab ?? "withdraw"} onClose={() => setWalletTab(null)} />
       {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}
     </main>
   );
