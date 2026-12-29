@@ -65,10 +65,8 @@ export default function ProfileRoute() {
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
 
         <div className="content profile-content">
-          <section className="holiday-banner">
-            <span className="holiday-mark" aria-hidden="true">🪙</span>
-            <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
-            <span className="holiday-tree" aria-hidden="true">🎄</span>
+          <section className="holiday-banner holiday-banner-art">
+            <img src="https://cdn.builder.io/api/v1/image/assets%2F55c473771fe24e9f80b5e8c6ef532dd5%2F7c83d36822364dbaa3f6ded1d8a744d5?format=webp&width=800&height=1200" alt="Mesobe Earn: Watch Ads and Earn Rewards" />
           </section>
 
           <section className="profile-intro"><span className="tasks-eyebrow"><span>🪙</span> YOUR ACCOUNT</span><h2>Profile</h2></section>

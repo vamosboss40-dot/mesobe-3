@@ -58,10 +58,8 @@ export default function TasksRoute() {
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
 
         <div className="content tasks-content">
-          <section className="holiday-banner">
-            <span className="holiday-mark" aria-hidden="true">🪙</span>
-            <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
-            <span className="holiday-tree" aria-hidden="true">🎄</span>
+          <section className="holiday-banner holiday-banner-art">
+            <img src="https://cdn.builder.io/api/v1/image/assets%2F55c473771fe24e9f80b5e8c6ef532dd5%2F7c83d36822364dbaa3f6ded1d8a744d5?format=webp&width=800&height=1200" alt="Mesobe Earn: Watch Ads and Earn Rewards" />
           </section>
 
           <div className="tasks-intro"><span className="tasks-eyebrow"><span>🪙</span> COMPLETE &amp; COLLECT</span><h2>Tasks</h2><p>Complete tasks, collect MESOBE</p></div>
