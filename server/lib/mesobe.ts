@@ -20,12 +20,12 @@ const INIT_DATA_MAX_AGE_S = 24 * 60 * 60;
 
 const RULES: Record<
   AdType,
-  { cap: number | null; sessionMs: number; reward: number }
+  { cap: number | null; sessionMs: number; reward: number; cooldownMs: number }
 > = {
-  reward: { cap: 25, sessionMs: 10 * 60 * 1000, reward: MESOBE_PER_AD },
-  int: { cap: 25, sessionMs: 10 * 60 * 1000, reward: MESOBE_PER_AD },
-  task: { cap: null, sessionMs: 60 * 60 * 1000, reward: MESOBE_PER_AD },
-  spin: { cap: null, sessionMs: 10 * 60 * 1000, reward: 0 },
+  reward: { cap: 25, sessionMs: 10 * 60 * 1000, reward: MESOBE_PER_AD, cooldownMs: 0 },
+  int: { cap: 25, sessionMs: 10 * 60 * 1000, reward: MESOBE_PER_AD, cooldownMs: 60 * 1000 },
+  task: { cap: 25, sessionMs: 60 * 60 * 1000, reward: MESOBE_PER_AD, cooldownMs: 0 },
+  spin: { cap: null, sessionMs: 10 * 60 * 1000, reward: 0, cooldownMs: 0 },
 };
 
 export const AD_TYPES = Object.keys(RULES) as AdType[];
@@ -194,7 +194,7 @@ export async function getStatus(
 
 export async function startSession(telegramId: string, adType: AdType) {
   const now = Date.now();
-  const { cap, sessionMs, reward } = RULES[adType];
+  const { cap, sessionMs, reward, cooldownMs } = RULES[adType];
   if (!adsgramConfig().blockIds[adType]) {
     return json({ error: "This ad is not set up yet." }, 503);
   }
@@ -203,11 +203,13 @@ export async function startSession(telegramId: string, adType: AdType) {
   if (adType === "task" && wallet.nextTaskAvailableAt > now) {
     return json({ error: "Please wait for the 2-minute break to end." }, 429);
   }
-  if (
-    cap !== null &&
-    (await recentCredits(telegramId, adType, now)).length >= cap
-  ) {
+  const credits = await recentCredits(telegramId, adType, now);
+  if (cap !== null && credits.length >= cap) {
     return json({ error: "You reached the 12h limit for this ad." }, 429);
+  }
+  const last = credits[credits.length - 1]?.creditedAt ?? 0;
+  if (now - last < cooldownMs) {
+    return json({ error: "Please wait a minute before the next ad." }, 429);
   }
   if (
     adType === "spin" &&
@@ -260,10 +262,11 @@ export async function creditPendingView(
   source: "adsgram" | "debug",
 ) {
   const now = Date.now();
-  const { cap } = RULES[adType];
+  const { cap, cooldownMs } = RULES[adType];
   const credits = await recentCredits(telegramId, adType, now);
   const last = credits[credits.length - 1]?.creditedAt ?? 0;
   if (now - last < REPLAY_GAP_MS) return false;
+  if (now - last < cooldownMs) return false;
   if (cap !== null && credits.length >= cap) return false;
   if (
     adType === "spin" &&
