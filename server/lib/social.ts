@@ -228,7 +228,7 @@ export async function fundCampaign(owner: string, id: string) {
       )
       .returning({ balance: melonWallets.balance });
     if (!wallet) {
-      throw new SocialError(`You need ${debit} MELON to fund this task.`, 402);
+      throw new SocialError(`You need ${debit} MESOBE to fund this task.`, 402);
     }
 
     await tx.insert(campaignDeposits).values({

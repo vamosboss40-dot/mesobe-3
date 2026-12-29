@@ -40,7 +40,7 @@ export function SocialCampaignCard({ campaign, onMessage }: Props) {
       ),
     onSuccess: (result) => {
       if (result.credited) {
-        onMessage(`+${result.reward} MELON added after verifying your join.`);
+        onMessage(`+${result.reward} MESOBE added after verifying your join.`);
       } else {
         onMessage(CLAIM_MESSAGES[result.reason ?? ""] ?? "Could not verify your join yet.");
       }

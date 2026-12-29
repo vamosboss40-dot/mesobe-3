@@ -21,8 +21,8 @@ import type { AdType, MelonStatus } from "../../shared/adsgram";
 
 export function meta() {
   return [
-    { title: "Watch & Earn · Melon Earn V2" },
-    { name: "description", content: "Watch ads and collect MELON" },
+    { title: "Watch & Earn · Mesobe Earn V2" },
+    { name: "description", content: "Watch ads and collect MESOBE" },
   ];
 }
 
@@ -32,9 +32,9 @@ const adOffers = [
 ] as const;
 
 const missions = [
-  { name: "Watch 50 ads", target: 50, reward: "+2000 MELON" },
-  { name: "Watch 100 ads", target: 100, reward: "+3500 MELON" },
-  { name: "Invite 200 ads", target: 200, reward: "+10000 MELON" },
+  { name: "Watch 50 ads", target: 50, reward: "+2000 MESOBE" },
+  { name: "Watch 100 ads", target: 100, reward: "+3500 MESOBE" },
+  { name: "Invite 200 ads", target: 200, reward: "+10000 MESOBE" },
 ];
 
 function formatRemaining(ms: number) {
@@ -82,7 +82,7 @@ export default function EarnRoute() {
       const next = await melonApi<MelonStatus>(`status?sessionId=${sessionId}`);
       if (next.sessionStatus === "credited") {
         await refetch();
-        setMessage(`+${next.offers[adType].reward} MELON added.`);
+        setMessage(`+${next.offers[adType].reward} MESOBE added.`);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -148,7 +148,7 @@ export default function EarnRoute() {
     <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setSoftLight(!softLight)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
@@ -156,20 +156,20 @@ export default function EarnRoute() {
         <div className="content earn-content">
           <section className="holiday-banner">
             <span className="holiday-mark" aria-hidden="true">🍉</span>
-            <div className="holiday-copy"><span>MELON EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MELON.</p></div>
+            <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
             <span className="holiday-tree" aria-hidden="true">🎄</span>
           </section>
 
           <section className="earn-intro">
-            <span className="tasks-eyebrow"><span>🍉</span> MELON EARN V2</span>
+            <span className="tasks-eyebrow"><span>🍉</span> MESOBE EARN V2</span>
             <h2>Watch &amp; Earn</h2>
-            <p>Watch ads, continue and collect MELON</p>
+            <p>Watch ads, continue and collect MESOBE</p>
           </section>
 
           <section className="earn-steps" aria-label="How to earn">
             <div><IconPlayerPlay /><span>1. Watch ads</span></div>
             <div><IconCircleCheck /><span>2. Continue</span></div>
-            <div><span className="step-melon">🍉</span><span>3. Get MELON</span></div>
+            <div><span className="step-melon">🍉</span><span>3. Get MESOBE</span></div>
           </section>
 
           {error && <p className="ad-unavailable" role="status">{error.message}</p>}

@@ -16,19 +16,19 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { melonToUsdt, useMelonStatus } from "@/lib/melon";
+import { formatEtb, useMelonStatus } from "@/lib/melon";
 
 export function meta() {
   return [
-    { title: "Profile · Melon Earn V2" },
-    { name: "description", content: "Your Melon Earn account and wallet" },
+    { title: "Profile · Mesobe Earn V2" },
+    { name: "description", content: "Your Mesobe Earn account and wallet" },
   ];
 }
 
 const walletItems = [
-  { title: "Withdraw", detail: "Min 0.03 USDT · BEP20", icon: IconWallet, tone: "green" },
-  { title: "Convert MELON", detail: "Min 2,000 MELON → USDT", icon: IconArrowsExchange, tone: "yellow" },
-  { title: "Set wallet", detail: "USDT BEP20 address", icon: IconTicket, tone: "purple" },
+  { title: "Withdraw", detail: "Min 0.03 ETB", icon: IconWallet, tone: "green" },
+  { title: "Convert MESOBE", detail: "Min 2,000 MESOBE → ETB", icon: IconArrowsExchange, tone: "yellow" },
+  { title: "Set wallet", detail: "ETB payout account", icon: IconTicket, tone: "purple" },
   { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red" },
 ];
 
@@ -47,7 +47,7 @@ export default function ProfileRoute() {
     <main className={`melon-app ${darkMode ? "" : "melon-soft"}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setDarkMode(!darkMode)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
@@ -55,7 +55,7 @@ export default function ProfileRoute() {
         <div className="content profile-content">
           <section className="holiday-banner">
             <span className="holiday-mark" aria-hidden="true">🍉</span>
-            <div className="holiday-copy"><span>MELON EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MELON.</p></div>
+            <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
             <span className="holiday-tree" aria-hidden="true">🎄</span>
           </section>
 
@@ -64,7 +64,7 @@ export default function ProfileRoute() {
           <section className="profile-account">
             <span className="account-avatar" aria-hidden="true">🍉</span>
             <div className="account-identity"><strong>Telegram</strong><span>{status ? `ID ${status.telegramId}` : "—"}</span></div>
-            <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined ? "—" : melonToUsdt(balance).toFixed(5)} USDT</span></div>
+            <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)} ETB</span></div>
           </section>
 
           <section className="profile-section">
@@ -104,7 +104,7 @@ export default function ProfileRoute() {
             </div>
           </section>
 
-          <footer className="profile-footer"><span>🍉</span> Melon Earn v2.0</footer>
+          <footer className="profile-footer"><span>🍉</span> Mesobe Earn v2.0</footer>
         </div>
 
         <nav className="bottom-nav" aria-label="Main navigation">

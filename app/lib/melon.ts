@@ -32,4 +32,6 @@ export function useMelonStatus() {
   });
 }
 
-export const melonToUsdt = (balance: number) => (balance * 0.01) / 2000;
+export function formatEtb(mesobe: number, etbPerMesobe: number) {
+  return (mesobe * etbPerMesobe).toFixed(2);
+}

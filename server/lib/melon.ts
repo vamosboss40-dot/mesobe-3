@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, asc, count, eq, gt, sql } from "drizzle-orm";
 
 import type { AdType, MelonStatus } from "../../shared/adsgram.js";
+import { ETB_PER_MESOBE, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 
 const { melonWallets, adViews, rewardEvents } = schema;
@@ -12,13 +13,10 @@ const TASK_COOLDOWN_MS = 2 * 60 * 1000;
 const REPLAY_GAP_MS = 10 * 1000;
 const INIT_DATA_MAX_AGE_S = 24 * 60 * 60;
 
-const RULES: Record<
-  AdType,
-  { reward: number; cap: number | null; sessionMs: number }
-> = {
-  reward: { reward: 40, cap: 25, sessionMs: 10 * 60 * 1000 },
-  int: { reward: 30, cap: 25, sessionMs: 10 * 60 * 1000 },
-  task: { reward: 20, cap: null, sessionMs: 60 * 60 * 1000 },
+const RULES: Record<AdType, { cap: number | null; sessionMs: number }> = {
+  reward: { cap: 25, sessionMs: 10 * 60 * 1000 },
+  int: { cap: 25, sessionMs: 10 * 60 * 1000 },
+  task: { cap: null, sessionMs: 60 * 60 * 1000 },
 };
 
 export const AD_TYPES = Object.keys(RULES) as AdType[];
@@ -124,12 +122,12 @@ export async function getStatus(
 
   const offers = {} as MelonStatus["offers"];
   for (const adType of AD_TYPES) {
-    const { reward, cap } = RULES[adType];
+    const { cap } = RULES[adType];
     const credits = await recentCredits(telegramId, adType, now);
     const full = cap !== null && credits.length >= cap;
     offers[adType] = {
       blockId: blockIds[adType],
-      reward,
+      reward: MESOBE_PER_AD,
       cap,
       used: credits.length,
       resetsAt: full ? credits[0]!.creditedAt! + CAP_WINDOW_MS : null,
@@ -155,13 +153,14 @@ export async function getStatus(
     serverNow: now,
     nextTaskAvailableAt: wallet.nextTaskAvailableAt,
     offers,
+    rate: { etbPerMesobe: ETB_PER_MESOBE },
     sessionStatus,
   };
 }
 
 export async function startSession(telegramId: string, adType: AdType) {
   const now = Date.now();
-  const { reward, cap, sessionMs } = RULES[adType];
+  const { cap, sessionMs } = RULES[adType];
   if (!adsgramConfig().blockIds[adType]) {
     return json({ error: "This ad is not set up yet." }, 503);
   }
@@ -193,7 +192,7 @@ export async function startSession(telegramId: string, adType: AdType) {
       id: sessionId,
       telegramId,
       adType,
-      reward,
+      reward: MESOBE_PER_AD,
       createdAt: now,
       expiresAt: now + sessionMs,
     });

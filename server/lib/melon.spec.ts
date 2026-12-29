@@ -18,10 +18,15 @@ const { creditPendingView, getStatus, startSession } = await import(
   "./melon.js"
 );
 const { schema } = await import("../db.js");
+const { ETB_PER_MESOBE, MESOBE_PER_AD } = await import(
+  "../../shared/economics.js"
+);
+const { AD_USER_SHARE_ETB } = await import("./economics.js");
 
 describe("creditPendingView", () => {
   beforeAll(async () => {
     process.env.ADSGRAM_REWARD_BLOCK_ID = "68801";
+    process.env.ADSGRAM_INT_BLOCK_ID = "68805";
     const client = new PGlite();
     const db = drizzle(client, { schema });
     await migrate(db, { migrationsFolder: "./drizzle/migrations" });
@@ -64,6 +69,34 @@ describe("creditPendingView", () => {
     const status = await getStatus(telegramId);
     expect(status.balance).toBe(40);
     expect(status.totalWatched).toBe(1);
+  });
+
+  it("pays the same MESOBE amount for every ad type and exposes the ETB rate", async () => {
+    const telegramId = "525252";
+    for (const adType of ["reward", "int"] as const) {
+      await startSession(telegramId, adType);
+      expect(await creditPendingView(telegramId, adType, "adsgram")).toBe(
+        true,
+      );
+    }
+
+    const db = hoisted.db as ReturnType<typeof drizzle>;
+    const ledger = await db
+      .select()
+      .from(schema.rewardEvents)
+      .where(eq(schema.rewardEvents.telegramId, telegramId));
+    expect(ledger.map((row) => row.amount)).toEqual([
+      MESOBE_PER_AD,
+      MESOBE_PER_AD,
+    ]);
+
+    const status = await getStatus(telegramId);
+    expect(status.balance).toBe(MESOBE_PER_AD * 2);
+    expect(status.offers.reward.reward).toBe(MESOBE_PER_AD);
+    expect(status.offers.int.reward).toBe(MESOBE_PER_AD);
+    expect(status.rate.etbPerMesobe).toBe(ETB_PER_MESOBE);
+    expect(status.balance * status.rate.etbPerMesobe).toBeCloseTo(1.5, 10);
+    expect(AD_USER_SHARE_ETB).toBeCloseTo(MESOBE_PER_AD * ETB_PER_MESOBE, 10);
   });
 
   it("does not credit without a pending session", async () => {

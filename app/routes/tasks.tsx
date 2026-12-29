@@ -20,8 +20,8 @@ import { socialApi, type SocialCampaign } from "@/lib/social";
 
 export function meta() {
   return [
-    { title: "Tasks · Melon Earn V2" },
-    { name: "description", content: "Complete tasks and collect MELON" },
+    { title: "Tasks · Mesobe Earn V2" },
+    { name: "description", content: "Complete tasks and collect MESOBE" },
   ];
 }
 
@@ -48,7 +48,7 @@ export default function TasksRoute() {
     <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setSoftLight(!softLight)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
@@ -56,11 +56,11 @@ export default function TasksRoute() {
         <div className="content tasks-content">
           <section className="holiday-banner">
             <span className="holiday-mark" aria-hidden="true">🍉</span>
-            <div className="holiday-copy"><span>MELON EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MELON.</p></div>
+            <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
             <span className="holiday-tree" aria-hidden="true">🎄</span>
           </section>
 
-          <div className="tasks-intro"><span className="tasks-eyebrow"><span>🍉</span> COMPLETE &amp; COLLECT</span><h2>Tasks</h2><p>Complete tasks, collect MELON</p></div>
+          <div className="tasks-intro"><span className="tasks-eyebrow"><span>🍉</span> COMPLETE &amp; COLLECT</span><h2>Tasks</h2><p>Complete tasks, collect MESOBE</p></div>
 
           <div className="task-categories" aria-label="Task categories">
             {categories.map(({ id, label, icon: Icon }) => {

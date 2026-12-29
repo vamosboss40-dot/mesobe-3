@@ -16,5 +16,6 @@ export interface MelonStatus {
   serverNow: number;
   nextTaskAvailableAt: number;
   offers: Record<AdType, AdOfferStatus>;
+  rate: { etbPerMesobe: number };
   sessionStatus: string | null;
 }

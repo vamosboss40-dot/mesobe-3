@@ -6,12 +6,12 @@ import {
   IconTicket, IconTrophy, IconUser, IconUsers, IconX,
 } from "@tabler/icons-react";
 
-import { melonToUsdt, useMelonStatus } from "@/lib/melon";
+import { formatEtb, useMelonStatus } from "@/lib/melon";
 
 export function meta() {
   return [
-    { title: "Melon Earn V2" },
-    { name: "description", content: "Your Melon Earn dashboard" },
+    { title: "Mesobe Earn V2" },
+    { name: "description", content: "Your Mesobe Earn dashboard" },
   ];
 }
 
@@ -37,7 +37,7 @@ export default function HomeRoute() {
     <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setSoftLight(!softLight)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <span key={i} />)}</div>
@@ -52,8 +52,8 @@ export default function HomeRoute() {
           <section className="balance-card">
             <div className="balance-head"><span>TOTAL BALANCE</span></div>
             <div className="balance">{balance?.toLocaleString("en-US") ?? "—"}</div>
-            <div className="currency"><span className="melon-icon">🍉</span><span>MELON</span><span className="dollar">$ {balance === undefined ? "—" : melonToUsdt(balance).toFixed(5)}</span></div>
-            <p className="exchange-rate">2,000 MELON = 0.01 USDT</p>
+            <div className="currency"><span className="melon-icon">🍉</span><span>MESOBE</span><span className="dollar">ETB {balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)}</span></div>
+            <p className="exchange-rate">1 MESOBE = {status ? status.rate.etbPerMesobe.toFixed(5) : "—"} ETB</p>
             <div className="quick-actions">
               <button onClick={() => comingSoon("Earn")}><span className="action-icon active"><IconPlayerPlay /></span><span>Earn</span></button>
               <button onClick={() => comingSoon("Convert")}><span className="action-icon"><IconArrowsExchange /></span><span>Convert</span></button>
@@ -67,15 +67,15 @@ export default function HomeRoute() {
           </div>
 
           <section className="challenge card">
-            <div className="challenge-heading"><span className="trophy"><IconTrophy size={29} stroke={1.8} /></span><div className="challenge-title"><h2>Weekly Challenge</h2><p>Top 10 Ads + Top 10 Referrals</p></div><span className="pool">$6 pool</span></div>
-            <p className="challenge-copy">$3 per leaderboard · rank prizes credited to USDT balance.</p>
+            <div className="challenge-heading"><span className="trophy"><IconTrophy size={29} stroke={1.8} /></span><div className="challenge-title"><h2>Weekly Challenge</h2><p>Top 10 Ads + Top 10 Referrals</p></div><span className="pool">ETB 6 pool</span></div>
+            <p className="challenge-copy">ETB 3 per leaderboard · rank prizes credited to your wallet.</p>
             <div className="waiting">Waiting for admin to start</div>
             <button className="primary-button" onClick={() => comingSoon("Rankings & prizes")}>View rankings &amp; prizes</button>
           </section>
 
           <section className="redeem card">
             <span className="ticket"><IconTicket size={27} /></span>
-            <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MELON</span></p><form onSubmit={(event) => { event.preventDefault(); setMessage(code.trim() ? "Code redemption is coming soon." : "Enter a code to redeem."); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit">Redeem</button></form></div>
+            <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MESOBE</span></p><form onSubmit={(event) => { event.preventDefault(); setMessage(code.trim() ? "Code redemption is coming soon." : "Enter a code to redeem."); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit">Redeem</button></form></div>
           </section>
 
           <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Melon Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" onClick={() => comingSoon("Daily bonus")}>Claim +200</button></section>

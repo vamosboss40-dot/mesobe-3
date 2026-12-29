@@ -10,7 +10,7 @@ import {
 
 export function meta() {
   return [
-    { title: "Channel tasks · Melon Earn V2" },
+    { title: "Channel tasks · Mesobe Earn V2" },
     { name: "description", content: "Create and manage Telegram channel tasks" },
   ];
 }
@@ -88,7 +88,7 @@ export default function CampaignsRoute() {
                 <input value={chat} onChange={(event) => setChat(event.target.value)} placeholder="@yourchannel" required />
               </label>
               <label>
-                Reward per join (MELON)
+                Reward per join (MESOBE)
                 <input type="number" min={1} max={1000} value={rewardPerJoin} onChange={(event) => setRewardPerJoin(Number(event.target.value))} required />
               </label>
               <label>
@@ -96,8 +96,8 @@ export default function CampaignsRoute() {
                 <input type="number" min={1} max={10000} value={targetJoins} onChange={(event) => setTargetJoins(Number(event.target.value))} required />
               </label>
               <p>
-                Escrow {escrow} MELON + platform fee {feePercent}% ({fee} MELON) =
-                <b> {escrow + fee} MELON</b> taken from your wallet when you fund.
+                Escrow {escrow} MESOBE + platform fee {feePercent}% ({fee} MESOBE) =
+                <b> {escrow + fee} MESOBE</b> taken from your wallet when you fund.
               </p>
               <button type="submit" className="task-start" disabled={create.isPending}>
                 {create.isPending ? "Checking channel…" : "Verify channel"}
@@ -115,7 +115,7 @@ export default function CampaignsRoute() {
                 <p>
                   {STATUS_LABELS[campaign.status]} · {campaign.completedCount}/{campaign.targetJoins} joins · +{campaign.rewardPerJoin} each
                 </p>
-                <p>Escrow left: {campaign.escrowRemaining} MELON</p>
+                <p>Escrow left: {campaign.escrowRemaining} MESOBE</p>
                 <div>
                   {campaign.status === "draft" && (
                     <button className="task-start" onClick={() => act.mutate({ path: `campaigns/${campaign.id}/fund` })}>

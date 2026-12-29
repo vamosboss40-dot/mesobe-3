@@ -16,12 +16,16 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { formatEtb, useMelonStatus } from "@/lib/melon";
+
 export function meta() {
   return [
-    { title: "Refer & Earn · Melon Earn V2" },
-    { name: "description", content: "Invite friends and earn MELON" },
+    { title: "Refer & Earn · Mesobe Earn V2" },
+    { name: "description", content: "Invite friends and earn MESOBE" },
   ];
 }
+
+const REFER_REWARD_MESOBE = 2500;
 
 const rewards = [
   { amount: "+500", label: "Join bonus", icon: IconUserPlus },
@@ -38,12 +42,13 @@ const stats = [
 export default function ReferRoute() {
   const [message, setMessage] = useState("");
   const [softLight, setSoftLight] = useState(false);
+  const status = useMelonStatus().data;
 
   return (
     <main className={`melon-app ${softLight ? "melon-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setSoftLight(!softLight)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
@@ -51,7 +56,7 @@ export default function ReferRoute() {
         <div className="content refer-content">
           <section className="holiday-banner">
             <span className="holiday-mark" aria-hidden="true">🍉</span>
-            <div className="holiday-copy"><span>MELON EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MELON.</p></div>
+            <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
             <span className="holiday-tree" aria-hidden="true">🎄</span>
           </section>
 
@@ -63,7 +68,7 @@ export default function ReferRoute() {
           <section className="refer-reward-card">
             <div className="refer-total">
               <span className="refer-badge" aria-hidden="true">🍉</span>
-              <div><span className="refer-overline">YOU EARN PER FRIEND</span><strong>+2,500</strong><p>MELON · ≈ $0.013</p></div>
+              <div><span className="refer-overline">YOU EARN PER FRIEND</span><strong>+{REFER_REWARD_MESOBE.toLocaleString("en-US")}</strong><p>MESOBE · ≈ {status ? formatEtb(REFER_REWARD_MESOBE, status.rate.etbPerMesobe) : "—"} ETB</p></div>
             </div>
             <div className="reward-breakdown">
               {rewards.map(({ amount, label, icon: Icon }) => (
