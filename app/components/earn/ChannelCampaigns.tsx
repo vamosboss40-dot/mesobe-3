@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { IconBrandTelegram, IconCoin, IconRobot } from "@tabler/icons-react";
 
 import {
   socialApi,
@@ -65,39 +66,70 @@ export function ChannelCampaigns({ onMessage }: { onMessage: (text: string) => v
     <>
       <section className="task-list">
         <div className="task-list-heading"><h3>Create a task</h3></div>
-        <form onSubmit={submit} className="task-card" style={{ flexDirection: "column", alignItems: "stretch" }}>
-          <label>
-            Task type
-            <select value={kind} onChange={(event) => setKind(event.target.value as "channel" | "bot")}>
-              <option value="channel">Join a channel</option>
-              <option value="bot">Start a bot</option>
-            </select>
+        <form onSubmit={submit} className="camp-create">
+          <div className="camp-type" role="group" aria-label="Task type">
+            <button
+              type="button"
+              aria-pressed={kind === "channel"}
+              className={kind === "channel" ? "is-selected" : undefined}
+              onClick={() => setKind("channel")}
+            >
+              <IconBrandTelegram size={20} />
+              <span>Join a channel</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={kind === "bot"}
+              className={kind === "bot" ? "is-selected" : undefined}
+              onClick={() => setKind("bot")}
+            >
+              <IconRobot size={20} />
+              <span>Start a bot</span>
+            </button>
+          </div>
+
+          <p className="camp-hint">
+            {kind === "channel"
+              ? "Add the bot as an admin of your channel first. You must also be an admin or creator of it."
+              : "Users open your bot and press Start. We cannot verify this, so it is self-reported."}
+          </p>
+
+          <label className="camp-field">
+            <span>{kind === "channel" ? "Channel @username or chat ID" : "Bot @username"}</span>
+            <input
+              value={chat}
+              onChange={(event) => setChat(event.target.value)}
+              placeholder={kind === "channel" ? "@yourchannel" : "@yourbot"}
+              required
+            />
           </label>
-          {kind === "channel" ? (
-            <p>
-              Add the bot as an admin of your channel first. You must also be an
-              admin or creator of it.
+
+          <label className="camp-field">
+            <span>Target joins</span>
+            <input
+              type="number"
+              min={1}
+              max={10000}
+              value={targetJoins}
+              onChange={(event) => setTargetJoins(Number(event.target.value))}
+              required
+            />
+          </label>
+
+          <div className="camp-summary">
+            <div className="camp-row"><span>Reward per join</span><b>{CHANNEL_JOIN_REWARD_MESOBE} MESOBE</b></div>
+            <div className="camp-row"><span>Escrow</span><b>{escrow} MESOBE</b></div>
+            <div className="camp-row"><span>Platform fee ({feePercent}%)</span><b>{fee} MESOBE</b></div>
+            <div className="camp-row camp-total">
+              <span>Taken when you fund</span>
+              <b><IconCoin size={18} /> {escrow + fee} MESOBE</b>
+            </div>
+            <p className="camp-note">
+              Need more MESOBE? <Link to="/profile">Top up and swap</Link> first.
             </p>
-          ) : (
-            <p>Users open your bot and press Start. We cannot verify this, so it is self-reported.</p>
-          )}
-          <label>
-            {kind === "channel" ? "Channel @username or chat ID" : "Bot @username"}
-            <input value={chat} onChange={(event) => setChat(event.target.value)} placeholder={kind === "channel" ? "@yourchannel" : "@yourbot"} required />
-          </label>
-          <p>Reward per join: {CHANNEL_JOIN_REWARD_MESOBE} MESOBE (about 0.5 ETB)</p>
-          <label>
-            Target joins
-            <input type="number" min={1} max={10000} value={targetJoins} onChange={(event) => setTargetJoins(Number(event.target.value))} required />
-          </label>
-          <p>
-            Escrow {escrow} MESOBE + platform fee {feePercent}% ({fee} MESOBE) =
-            <b> {escrow + fee} MESOBE</b> taken from your wallet when you fund.
-          </p>
-          <p>
-            Need more MESOBE? <Link to="/profile">Top up and swap</Link> first.
-          </p>
-          <button type="submit" className="task-start" disabled={create.isPending}>
+          </div>
+
+          <button type="submit" className="camp-submit" disabled={create.isPending}>
             {create.isPending ? "Checking…" : kind === "channel" ? "Verify channel" : "Create bot task"}
           </button>
         </form>

@@ -455,3 +455,24 @@
   .profile-row::before { display: none; }
   .profile-row:hover .profile-row-icon, .profile-row:hover .profile-chevron, .profile-row:hover .external-link-icon { transform: none; }
 }
+
+.camp-create { display: flex; flex-direction: column; gap: 16px; padding: 18px; border: 1px solid #1f4a26; border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, #1d4a22 0%, #0c1f10 60%); box-shadow: 0 14px 34px #00000055, inset 0 1px 0 #ffffff0d; }
+.camp-type { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 5px; border-radius: 16px; background: #061509; border: 1px solid #1d3d22; }
+.camp-type button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: 0; border-radius: 12px; background: transparent; color: #9bb098; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
+.camp-type button.is-selected { color: #0a290d; background: linear-gradient(135deg, #b6f35a, #7fd13a); box-shadow: 0 6px 18px #8ed33955; }
+.camp-hint { margin: 0; color: #a9bca5; font-size: 14px; line-height: 1.5; }
+.camp-field { display: grid; gap: 7px; }
+.camp-field span { color: #d9e8d2; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.camp-field input { width: 100%; box-sizing: border-box; padding: 13px 15px; border: 1px solid #2a5a31; border-radius: 14px; background: #061509; color: #f3f8ed; font-size: 15px; outline: none; transition: border-color .2s, box-shadow .2s; }
+.camp-field input::placeholder { color: #5f7a5c; }
+.camp-field input:focus { border-color: #8ed339; box-shadow: 0 0 0 3px #8ed33933; }
+.camp-summary { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #0a1d0e; border: 1px dashed #2f5f36; }
+.camp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #a9bca5; font-size: 14px; }
+.camp-row b { display: inline-flex; align-items: center; gap: 5px; color: #f0f5ec; font-weight: 700; }
+.camp-total { margin-top: 4px; padding-top: 10px; border-top: 1px solid #2a5a31; color: #d9e8d2; font-weight: 600; }
+.camp-total b { color: #f0c82b; font-size: 17px; }
+.camp-note { margin: 2px 0 0; color: #8fa58b; font-size: 13px; }
+.camp-note a { color: #b6f35a; font-weight: 700; }
+.camp-submit { width: 100%; min-height: 52px; border: 0; border-radius: 16px; background: linear-gradient(120deg, #f7d648, #f0a820); color: #2a1c00; font-size: 16px; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: 0 10px 24px #f0a82044; transition: transform .15s, filter .2s; }
+.camp-submit:active { transform: scale(.98); }
+.camp-submit:disabled { filter: grayscale(.4); opacity: .7; cursor: default; }
