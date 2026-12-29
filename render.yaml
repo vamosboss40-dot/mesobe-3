@@ -26,6 +26,8 @@ services:
         generateValue: true
       - key: TELEGRAM_BOT_TOKEN
         sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
       - key: ADSGRAM_REWARD_SECRET
         sync: false
       - key: ADSGRAM_REWARD_BLOCK_ID
