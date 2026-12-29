@@ -21,7 +21,7 @@ import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 import { WalletSheet } from "@/components/wallet/WalletSheet";
 import { AdminNavLink } from "@/components/AdminNavLink";
 
-type WalletTab = "topup" | "swap" | "withdraw";
+type WalletTab = "topup" | "swap" | "withdraw" | "payout";
 
 export function meta() {
   return [
@@ -35,7 +35,7 @@ const walletItems: { title: string; detail: string; icon: typeof IconWallet; ton
   { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow", tab: "swap" },
   { title: "Withdraw ETB", detail: "Min 100 ETB · to Telebirr", icon: IconWallet, tone: "green", tab: "withdraw" },
   { title: "Withdraw USDT", detail: "Min 0.5 USDT · BEP20 address", icon: IconWallet, tone: "green", tab: "withdraw" },
-  { title: "Set wallet", detail: "Telebirr for ETB · USDT BEP20 for USDT", icon: IconTicket, tone: "purple" },
+  { title: "Set wallet", detail: "Telebirr for ETB · USDT BEP20 for USDT", icon: IconTicket, tone: "purple", tab: "payout" },
   { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red", tab: "withdraw" },
 ];
 

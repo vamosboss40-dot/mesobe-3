@@ -4,8 +4,13 @@ import { ETB_PER_AD, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 import { json, requireTelegramUser } from "./mesobe.js";
 
-const { mesobeWallets, rewardEvents, walletDepositRequests, walletWithdrawalRequests } =
-  schema;
+const {
+  mesobeWallets,
+  rewardEvents,
+  walletDepositRequests,
+  walletPayoutAddresses,
+  walletWithdrawalRequests,
+} = schema;
 
 type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -423,6 +428,37 @@ export async function listOwnWithdrawals(telegramId: string) {
     .where(eq(walletWithdrawalRequests.telegramId, telegramId))
     .orderBy(desc(walletWithdrawalRequests.createdAt))
     .limit(20);
+}
+
+export async function getPayoutAddresses(telegramId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(walletPayoutAddresses)
+    .where(eq(walletPayoutAddresses.telegramId, telegramId));
+  return {
+    telebirr: row?.telebirrPhone ?? null,
+    usdtBep20: row?.usdtBep20Address ?? null,
+  };
+}
+
+export async function savePayoutAddresses(
+  telegramId: string,
+  input: { telebirr?: string | undefined; usdtBep20?: string | undefined },
+) {
+  const telebirrPhone =
+    input.telebirr === undefined ? undefined : input.telebirr === "" ? null : normalizeDestination("ETB", input.telebirr);
+  const usdtBep20Address =
+    input.usdtBep20 === undefined ? undefined : input.usdtBep20 === "" ? null : normalizeDestination("USDT", input.usdtBep20);
+  const updates = {
+    ...(telebirrPhone !== undefined && { telebirrPhone }),
+    ...(usdtBep20Address !== undefined && { usdtBep20Address }),
+    updatedAt: Date.now(),
+  };
+  await getDb()
+    .insert(walletPayoutAddresses)
+    .values({ telegramId, telebirrPhone: telebirrPhone ?? null, usdtBep20Address: usdtBep20Address ?? null, updatedAt: updates.updatedAt })
+    .onConflictDoUpdate({ target: walletPayoutAddresses.telegramId, set: updates });
+  return getPayoutAddresses(telegramId);
 }
 
 export async function listWithdrawalsByStatus(status: string) {

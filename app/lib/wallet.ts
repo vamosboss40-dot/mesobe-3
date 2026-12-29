@@ -37,11 +37,17 @@ export interface WithdrawalRequest {
   createdAt: number;
 }
 
+export interface PayoutAddresses {
+  telebirr: string | null;
+  usdtBep20: string | null;
+}
+
 export interface WalletInfo {
   destinations: Destinations;
   balances: Record<Coin, number>;
   deposits: DepositRequest[];
   withdrawals: WithdrawalRequest[];
+  payoutAddresses: PayoutAddresses;
 }
 
 export async function walletApi<T>(

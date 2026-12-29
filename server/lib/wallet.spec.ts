@@ -204,3 +204,27 @@ describe("wallet deposits, swaps, rate limit, and campaign gate", () => {
     ).resolves.toMatchObject({ rewardPerJoin: 27 });
   });
 });
+
+describe("saved payout addresses", () => {
+  it("saves valid addresses, normalizes Telebirr, and clears empty fields", async () => {
+    const { getPayoutAddresses, savePayoutAddresses } = await import("./wallet.js");
+    await expect(
+      savePayoutAddresses("950", { telebirr: "09 12 34 56 78", usdtBep20: `0x${"a".repeat(40)}` }),
+    ).resolves.toEqual({ telebirr: "0912345678", usdtBep20: `0x${"a".repeat(40)}` });
+
+    await expect(savePayoutAddresses("950", { usdtBep20: "" })).resolves.toEqual({
+      telebirr: "0912345678",
+      usdtBep20: null,
+    });
+    await expect(getPayoutAddresses("950")).resolves.toEqual({
+      telebirr: "0912345678",
+      usdtBep20: null,
+    });
+  });
+
+  it("rejects invalid payout addresses", async () => {
+    const { savePayoutAddresses } = await import("./wallet.js");
+    await expect(savePayoutAddresses("951", { telebirr: "123" })).rejects.toBeInstanceOf(WalletError);
+    await expect(savePayoutAddresses("951", { usdtBep20: "0x123" })).rejects.toBeInstanceOf(WalletError);
+  });
+});

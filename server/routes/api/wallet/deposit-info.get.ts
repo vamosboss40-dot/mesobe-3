@@ -4,6 +4,7 @@ import { json, requireTelegramUser } from "../../../lib/mesobe.js";
 import {
   depositDestinations,
   getBalances,
+  getPayoutAddresses,
   listOwnDeposits,
   listOwnWithdrawals,
   respondWallet,
@@ -18,5 +19,6 @@ export default defineEventHandler(async (event) => {
     balances: await getBalances(user),
     deposits: await listOwnDeposits(user),
     withdrawals: await listOwnWithdrawals(user),
+    payoutAddresses: await getPayoutAddresses(user),
   }));
 });

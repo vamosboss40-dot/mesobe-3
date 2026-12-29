@@ -228,6 +228,13 @@ export const walletWithdrawalRequests = pgTable(
   ],
 );
 
+export const walletPayoutAddresses = pgTable("wallet_payout_addresses", {
+  telegramId: text("telegram_id").primaryKey(),
+  telebirrPhone: text("telebirr_phone"),
+  usdtBep20Address: text("usdt_bep20_address"),
+  updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+});
+
 export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   key: text("key").primaryKey(),
   windowStart: bigint("window_start", { mode: "number" }).notNull(),
