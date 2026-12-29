@@ -21,7 +21,9 @@ export default defineEventHandler(async (event) => {
   const blockId = String(query.blockId ?? "").replace(/^task-/, "");
   const { blockIds } = adsgramConfig();
   // The amount always comes from the server rules, never from the URL.
-  const adType = AD_TYPES.find((type) => blockId && blockIds[type] === blockId);
+  const adType = AD_TYPES.find(
+    (type) => blockId && blockIds[type].replace(/^task-/, "") === blockId,
+  );
   if (!/^\d{1,20}$/.test(userId) || !adType) {
     return json({ error: "Unknown user or block." }, 400);
   }
