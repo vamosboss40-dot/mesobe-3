@@ -1,0 +1,119 @@
+import { and, count, eq, isNull, sql } from "drizzle-orm";
+
+import {
+  REFERRAL_QUALIFY_ADS,
+  REFERRAL_REWARD_MESOBE,
+} from "../../shared/economics.js";
+import { getDb, schema } from "../db.js";
+import { getBotProfile } from "./telegram-bot.js";
+
+const { adViews, mesobeWallets, referrals, rewardEvents } = schema;
+
+type Db = ReturnType<typeof getDb>;
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+export async function recordReferral(inviteeId: string, referrerId: string) {
+  if (inviteeId === referrerId) return;
+  await getDb().transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ telegramId: mesobeWallets.telegramId })
+      .from(mesobeWallets)
+      .where(eq(mesobeWallets.telegramId, inviteeId));
+    if (existing) return;
+    await tx
+      .insert(referrals)
+      .values({
+        inviteeTelegramId: inviteeId,
+        referrerTelegramId: referrerId,
+        createdAt: Date.now(),
+      })
+      .onConflictDoNothing();
+  });
+}
+
+export async function creditReferralIfQualified(
+  tx: Tx,
+  inviteeId: string,
+  now: number,
+) {
+  const [referral] = await tx
+    .select({ referrerTelegramId: referrals.referrerTelegramId })
+    .from(referrals)
+    .where(
+      and(
+        eq(referrals.inviteeTelegramId, inviteeId),
+        isNull(referrals.qualifiedAt),
+      ),
+    );
+  if (!referral) return;
+
+  const [watchedRow] = await tx
+    .select({ watched: count() })
+    .from(adViews)
+    .where(
+      and(eq(adViews.telegramId, inviteeId), eq(adViews.status, "credited")),
+    );
+  if ((watchedRow?.watched ?? 0) < REFERRAL_QUALIFY_ADS) return;
+
+  const [claimed] = await tx
+    .update(referrals)
+    .set({ qualifiedAt: now })
+    .where(
+      and(
+        eq(referrals.inviteeTelegramId, inviteeId),
+        isNull(referrals.qualifiedAt),
+      ),
+    )
+    .returning({ referrerTelegramId: referrals.referrerTelegramId });
+  if (!claimed) return;
+
+  await tx.insert(rewardEvents).values({
+    id: crypto.randomUUID(),
+    eventKey: `referral:${inviteeId}`,
+    telegramId: claimed.referrerTelegramId,
+    adType: "referral",
+    source: "referral",
+    amount: REFERRAL_REWARD_MESOBE,
+    createdAt: now,
+  });
+  await tx
+    .insert(mesobeWallets)
+    .values({ telegramId: claimed.referrerTelegramId, balance: REFERRAL_REWARD_MESOBE })
+    .onConflictDoUpdate({
+      target: mesobeWallets.telegramId,
+      set: { balance: sql`${mesobeWallets.balance} + ${REFERRAL_REWARD_MESOBE}` },
+    });
+}
+
+export async function getReferralOverview(telegramId: string) {
+  const profile = await getBotProfile();
+  if (!profile.username) throw new Error("Bot has no username.");
+
+  const [stats] = await getDb()
+    .select({
+      invited: count(),
+      active: count(referrals.qualifiedAt),
+    })
+    .from(referrals)
+    .where(eq(referrals.referrerTelegramId, telegramId));
+  const [earned] = await getDb()
+    .select({
+      total: sql<number>`coalesce(sum(${rewardEvents.amount}), 0)`,
+    })
+    .from(rewardEvents)
+    .where(
+      and(
+        eq(rewardEvents.telegramId, telegramId),
+        eq(rewardEvents.source, "referral"),
+      ),
+    );
+
+  return {
+    inviteLink: `https://t.me/${profile.username}?start=ref_${telegramId}`,
+    rewardMesobe: REFERRAL_REWARD_MESOBE,
+    qualifyAds: REFERRAL_QUALIFY_ADS,
+    invited: Number(stats?.invited ?? 0),
+    active: Number(stats?.active ?? 0),
+    earnedMesobe: Number(earned?.total ?? 0),
+  };
+}

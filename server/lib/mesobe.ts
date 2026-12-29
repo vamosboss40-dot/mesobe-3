@@ -5,6 +5,7 @@ import { and, asc, count, eq, gt, sql } from "drizzle-orm";
 import type { AdType, MesobeStatus } from "../../shared/adsgram.js";
 import { ETB_PER_MESOBE, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
+import { creditReferralIfQualified } from "./referrals.js";
 
 const { mesobeWallets, adViews, rewardEvents } = schema;
 
@@ -267,6 +268,7 @@ export async function creditPendingView(
           : {}),
       })
       .where(eq(mesobeWallets.telegramId, telegramId));
+    await creditReferralIfQualified(tx, telegramId, now);
     return true;
   });
 }

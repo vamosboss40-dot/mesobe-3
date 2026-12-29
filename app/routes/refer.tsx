@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useQuery } from "@tanstack/react-query";
 import {
   IconCheck,
-  IconCircleCheck,
   IconCopy,
   IconGift,
   IconHome,
@@ -11,12 +11,13 @@ import {
   IconPlayerPlay,
   IconSend,
   IconUser,
-  IconUserPlus,
   IconUsers,
   IconX,
 } from "@tabler/icons-react";
 
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
+import { walletApi } from "@/lib/wallet";
+import { REFERRAL_REWARD_MESOBE } from "../../shared/economics";
 
 export function meta() {
   return [
@@ -25,24 +26,43 @@ export function meta() {
   ];
 }
 
-const REFER_REWARD_MESOBE = 2500;
-
-const rewards = [
-  { amount: "+500", label: "Join bonus", icon: IconUserPlus },
-  { amount: "15", label: "ads needed", icon: IconCircleCheck },
-  { amount: "+2000", label: "activation bonus", icon: IconGift },
-];
-
-const stats = [
-  { label: "FRIENDS", value: "0", tone: "purple" },
-  { label: "ACTIVE", value: "0", tone: "green" },
-  { label: "TOTAL EARNED", value: "0", tone: "gold" },
-];
+interface ReferralSummary {
+  inviteLink: string;
+  rewardMesobe: number;
+  qualifyAds: number;
+  invited: number;
+  active: number;
+  earnedMesobe: number;
+}
 
 export default function ReferRoute() {
   const [message, setMessage] = useState("");
   const [softLight, setSoftLight] = useState(false);
   const status = useMesobeStatus().data;
+  const summary = useQuery({
+    queryKey: ["referral-summary"],
+    queryFn: () => walletApi<ReferralSummary>("referrals/summary"),
+    retry: false,
+  });
+  const link = summary.data?.inviteLink ?? "";
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setMessage("Invite link copied.");
+    } catch {
+      setMessage("Could not copy. Long-press the link to copy it.");
+    }
+  };
+
+  const shareLink = () => {
+    const text = "Join me on Mesobe Earn and start earning MESOBE";
+    window.open(
+      `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+  };
 
   return (
     <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
@@ -68,32 +88,24 @@ export default function ReferRoute() {
           <section className="refer-reward-card">
             <div className="refer-total">
               <span className="refer-badge" aria-hidden="true">🍉</span>
-              <div><span className="refer-overline">YOU EARN PER FRIEND</span><strong>+{REFER_REWARD_MESOBE.toLocaleString("en-US")}</strong><p>MESOBE · ≈ {status ? formatEtb(REFER_REWARD_MESOBE, status.rate.etbPerMesobe) : "—"} ETB</p></div>
+              <div><span className="refer-overline">YOU EARN PER FRIEND</span><strong>+{REFERRAL_REWARD_MESOBE.toLocaleString("en-US")}</strong><p>MESOBE · ≈ {status ? formatEtb(REFERRAL_REWARD_MESOBE, status.rate.etbPerMesobe) : "—"} ETB</p></div>
             </div>
-            <div className="reward-breakdown">
-              {rewards.map(({ amount, label, icon: Icon }) => (
-                <div className="reward-step" key={label}><Icon size={25} /><strong>{amount}</strong><span>{label}</span></div>
-              ))}
-            </div>
-            <div className="activation-note"><IconGift size={22} /><span>Friend becomes active after 15 watched ads</span></div>
+            <div className="activation-note"><IconGift size={22} /><span>Paid when your friend watches {summary.data?.qualifyAds ?? 15} ads</span></div>
           </section>
 
           <section className="refer-stats" aria-label="Referral totals">
-            {stats.map(({ label, value, tone }) => <article className="refer-stat" key={label}><span>{label}</span><strong className={tone}>{value}</strong></article>)}
+            <article className="refer-stat"><span>FRIENDS</span><strong className="purple">{summary.data?.invited ?? 0}</strong></article>
+            <article className="refer-stat"><span>ACTIVE</span><strong className="green">{summary.data?.active ?? 0}</strong></article>
+            <article className="refer-stat"><span>TOTAL EARNED</span><strong className="gold">{(summary.data?.earnedMesobe ?? 0).toLocaleString("en-US")}</strong></article>
           </section>
 
           <section className="invite-card">
             <span className="invite-label">YOUR INVITE LINK</span>
-            <p className="invite-placeholder">Your personal invite link will appear here</p>
+            <p className="invite-placeholder">{summary.isError ? "Open this app from Telegram to get your invite link." : link || "Loading your invite link…"}</p>
             <div className="invite-actions">
-              <button className="copy-invite" onClick={() => setMessage("Your personal invite link is not connected yet.")}><IconCopy size={23} /> Copy</button>
-              <button className="share-invite" onClick={() => setMessage("Referral sharing is not connected yet.")}><IconSend size={23} /> Share</button>
+              <button className="copy-invite" disabled={!link} onClick={copyLink}><IconCopy size={23} /> Copy</button>
+              <button className="share-invite" disabled={!link} onClick={shareLink}><IconSend size={23} /> Share</button>
             </div>
-          </section>
-
-          <section className="top-friends">
-            <div className="top-friends-heading"><h3><span />Top friends</h3><span>0</span></div>
-            <div className="friends-empty">No friends yet — share your link!</div>
           </section>
         </div>
 

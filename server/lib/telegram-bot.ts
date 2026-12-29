@@ -44,12 +44,18 @@ export async function getChatMemberStatus(chatId: string, userId: string) {
   return member.status;
 }
 
-let botIdCache: number | null = null;
+let botProfileCache: { id: number; username?: string } | null = null;
+
+export async function getBotProfile() {
+  if (botProfileCache === null) {
+    botProfileCache = await callBot<{ id: number; username?: string }>(
+      "getMe",
+      {},
+    );
+  }
+  return botProfileCache;
+}
 
 export async function getBotId() {
-  if (botIdCache === null) {
-    const me = await callBot<{ id: number }>("getMe", {});
-    botIdCache = me.id;
-  }
-  return botIdCache;
+  return (await getBotProfile()).id;
 }

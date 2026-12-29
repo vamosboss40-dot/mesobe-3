@@ -1,10 +1,17 @@
 import { defineEventHandler, getHeader, readBody } from "h3";
 
 import { json, safeEqual } from "../../../lib/mesobe.js";
+import { recordReferral } from "../../../lib/referrals.js";
 
 type TelegramUpdate = {
-  message?: { chat: { id: number }; text?: string };
+  message?: {
+    chat: { id: number };
+    from?: { id: number };
+    text?: string;
+  };
 };
+
+const REFERRAL_START = /^\/start(?:@\S+)?\s+ref_(\d+)$/;
 
 const WELCOME_TEXT =
   "እንኳን ወደ Mesobe Earn በሰላም መጡ!\nWelcome to Mesobe Earn! Tap the button below to start.";
@@ -51,6 +58,14 @@ export default defineEventHandler(async (event) => {
 
   // Always answer 200 once authenticated so Telegram does not retry the update.
   if (update.message && /^\/start(@\S+)?(\s|$)/.test(text)) {
+    const referrer = REFERRAL_START.exec(text)?.[1];
+    const inviteeId = update.message.from?.id;
+    if (referrer && inviteeId) {
+      await recordReferral(String(inviteeId), referrer).catch((error) =>
+        console.error("[telegram] recordReferral failed:", error),
+      );
+    }
+
     const miniAppUrl =
       process.env.TELEGRAM_MINI_APP_URL || process.env.RENDER_EXTERNAL_URL; // config-ok: deploy URL
     if (miniAppUrl) {

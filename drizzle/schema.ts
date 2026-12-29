@@ -60,6 +60,17 @@ export const adViews = pgTable(
   ],
 );
 
+export const referrals = pgTable(
+  "referrals",
+  {
+    inviteeTelegramId: text("invitee_telegram_id").primaryKey(),
+    referrerTelegramId: text("referrer_telegram_id").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    qualifiedAt: bigint("qualified_at", { mode: "number" }),
+  },
+  (table) => [index("referrals_referrer_idx").on(table.referrerTelegramId)],
+);
+
 export const socialCampaigns = pgTable(
   "social_campaigns",
   {
