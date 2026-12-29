@@ -13,8 +13,21 @@ type TelegramUpdate = {
 
 const REFERRAL_START = /^\/start(?:@\S+)?\s+ref_(\d+)$/;
 
-const WELCOME_TEXT =
-  "እንኳን ወደ Mesobe Earn በሰላም መጡ!\nWelcome to Mesobe Earn! Tap the button below to start.";
+const WELCOME_TEXT = [
+  "🎉 እንኳን ወደ Mesobe Earn በሰላም መጡ!",
+  "",
+  "እዚህ በቀላሉ MESOBE ሳንቲም ያገኛሉ፦",
+  "📺 ማስታወቂያ ማየት — ማስታወቂያ በመመልከት ሽልማት ያግኙ",
+  "📢 ቻናል ይቀላቀሉ — የቴሌግራም ቻናሎችን ሲቀላቀሉ ሽልማት ያግኙ",
+  "🎁 ዴይሊ ቦነስ — በየቀኑ ነጻ ቦነስ ይሰብስቡ",
+  "🎡 ስፒን እና 🎁 ላኪ ቦክስ — እድልዎን ይሞክሩ",
+  "👥 ጓደኛ ይጋብዙ — ለእያንዳንዱ ጋባዥ ሽልማት ያግኙ",
+  "💱 መቀየር እና ማውጣት — ያገኙትን ወደ ETB ወይም USDT ይቀይሩ",
+  "",
+  "Welcome to Mesobe Earn! Earn MESOBE by watching ads, joining channels, claiming your daily bonus, spinning, and inviting friends.",
+  "",
+  "👇 ለመጀመር ከታች ያለውን ቁልፍ ይጫኑ",
+].join("\n");
 
 // Telegram only accepts JPEG/PNG for photos, so request a JPEG rendition.
 const WELCOME_PHOTO_URL =
