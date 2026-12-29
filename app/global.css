@@ -427,3 +427,28 @@
 .deposit-badge.pending { color: #f2c94c; }
 .deposit-badge.approved { color: #89d852; }
 .deposit-badge.rejected { color: #ff8a80; }
+
+.profile-menu { box-shadow: 0 14px 34px -22px rgba(157, 228, 72, .45); }
+.profile-row { position: relative; min-height: 0; gap: 14px; padding: 15px 16px; line-height: 1.35; overflow: hidden; transition: background-color .25s ease, transform .2s ease; }
+.profile-row::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(157, 228, 72, .14), transparent 70%); transform: translateX(-100%); transition: transform .65s ease; pointer-events: none; }
+.profile-row:hover::before, .profile-row:focus-visible::before { transform: translateX(100%); }
+.profile-row:hover, .profile-row:focus-visible { background-color: rgba(157, 228, 72, .06); }
+.profile-row:active { transform: scale(.985); }
+.profile-row-icon { transition: transform .3s ease, box-shadow .3s ease; }
+.profile-row:hover .profile-row-icon { transform: rotate(-8deg) scale(1.07); box-shadow: 0 0 20px rgba(157, 228, 72, .5); }
+.profile-row-copy { gap: 5px; }
+.profile-row-copy strong { font-size: 17px; letter-spacing: .01em; }
+.profile-row-copy > span { color: #a9bba4; font-size: 14px; overflow-wrap: anywhere; }
+.profile-chevron, .external-link-icon { transition: transform .25s ease, color .25s ease; }
+.profile-row:hover .profile-chevron { transform: translateX(4px); color: #9de448; }
+.profile-row:hover .external-link-icon { transform: translate(2px, -2px); color: #9de448; }
+@media (max-width: 380px) {
+  .profile-row { gap: 12px; padding: 14px 12px; }
+  .profile-row-copy strong { font-size: 16px; }
+  .profile-row-copy > span { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile-row, .profile-row::before, .profile-row-icon, .profile-chevron, .external-link-icon { transition: none; }
+  .profile-row::before { display: none; }
+  .profile-row:hover .profile-row-icon, .profile-row:hover .profile-chevron, .profile-row:hover .external-link-icon { transform: none; }
+}
