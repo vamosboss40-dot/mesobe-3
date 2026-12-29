@@ -5,6 +5,7 @@ import { getDb, schema } from "../db.js";
 import { json, requireTelegramUser } from "./mesobe.js";
 
 const {
+  dailyBonusClaims,
   mesobeWallets,
   redeemCodeClaims,
   redeemCodes,
@@ -534,6 +535,48 @@ export async function redeemCode(telegramId: string, rawCode: string) {
       amount: row.amountMesobe,
     });
     return { credited: row.amountMesobe };
+  });
+}
+
+export const DAILY_BONUS_MESOBE = 200;
+
+function utcDay(now = Date.now()) {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+export async function getDailyBonusStatus(telegramId: string) {
+  const day = utcDay();
+  const [claim] = await getDb()
+    .select({ telegramId: dailyBonusClaims.telegramId })
+    .from(dailyBonusClaims)
+    .where(and(eq(dailyBonusClaims.telegramId, telegramId), eq(dailyBonusClaims.day, day)));
+  return { amount: DAILY_BONUS_MESOBE, claimedToday: Boolean(claim) };
+}
+
+export async function claimDailyBonus(telegramId: string) {
+  const day = utcDay();
+  return getDb().transaction(async (tx) => {
+    const [claim] = await tx
+      .insert(dailyBonusClaims)
+      .values({ telegramId, day, createdAt: Date.now() })
+      .onConflictDoNothing()
+      .returning();
+    if (!claim) throw new WalletError("You already claimed today's bonus.", 409);
+
+    await ensureWallet(tx, telegramId);
+    await tx
+      .update(mesobeWallets)
+      .set({ balance: sql`${balanceColumn("MESOBE")} + ${DAILY_BONUS_MESOBE}` })
+      .where(eq(mesobeWallets.telegramId, telegramId));
+    await writeLedger(tx, {
+      eventKey: `daily:${day}:${telegramId}`,
+      telegramId,
+      adType: "daily_bonus",
+      source: "daily_bonus",
+      currency: "MESOBE",
+      amount: DAILY_BONUS_MESOBE,
+    });
+    return { credited: DAILY_BONUS_MESOBE };
   });
 }
 

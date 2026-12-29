@@ -253,6 +253,16 @@ export const redeemCodeClaims = pgTable(
   (table) => [primaryKey({ columns: [table.code, table.telegramId] })],
 );
 
+export const dailyBonusClaims = pgTable(
+  "daily_bonus_claims",
+  {
+    telegramId: text("telegram_id").notNull(),
+    day: text("day").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.telegramId, table.day] })],
+);
+
 export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   key: text("key").primaryKey(),
   windowStart: bigint("window_start", { mode: "number" }).notNull(),

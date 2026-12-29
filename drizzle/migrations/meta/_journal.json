@@ -64,6 +64,13 @@
       "when": 1798555094974,
       "tag": "0008_sudden_medusa",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798555224356,
+      "tag": "0009_silent_shadow_king",
+      "breakpoints": true
     }
   ]
 }

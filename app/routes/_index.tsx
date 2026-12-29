@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowsExchange, IconCheck, IconPlayerPlay,
   IconDownload, IconGift, IconHome, IconListCheck, IconMoon, IconRefresh,
@@ -43,6 +43,22 @@ export default function HomeRoute() {
       void queryClient.invalidateQueries({ queryKey: ["mesobe-status"] });
     },
     onError: (error: Error) => setMessage(error.message),
+  });
+  const dailyBonus = useQuery({
+    queryKey: ["daily-bonus"],
+    queryFn: () => walletApi<{ amount: number; claimedToday: boolean }>("wallet/daily-bonus"),
+  });
+  const claimBonus = useMutation({
+    mutationFn: () => walletApi<{ credited: number }>("wallet/daily-bonus", { method: "POST" }),
+    onSuccess: (result) => {
+      setMessage(`+${result.credited} MESOBE added.`);
+      void queryClient.invalidateQueries({ queryKey: ["daily-bonus"] });
+      void queryClient.invalidateQueries({ queryKey: ["mesobe-status"] });
+    },
+    onError: (error: Error) => {
+      setMessage(error.message);
+      void queryClient.invalidateQueries({ queryKey: ["daily-bonus"] });
+    },
   });
   const balance = status?.balance;
 
@@ -93,7 +109,7 @@ export default function HomeRoute() {
             <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MESOBE</span></p><form onSubmit={(event) => { event.preventDefault(); if (!code.trim()) { setMessage("Enter a code to redeem."); return; } redeem.mutate(code.trim()); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit" disabled={redeem.isPending}>Redeem</button></form></div>
           </section>
 
-          <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Mesobe Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" onClick={() => comingSoon("Daily bonus")}>Claim +200</button></section>
+          <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Mesobe Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" disabled={!dailyBonus.data || dailyBonus.data.claimedToday || claimBonus.isPending} onClick={() => claimBonus.mutate()}>{dailyBonus.data?.claimedToday ? "Claimed today" : `Claim +${dailyBonus.data?.amount ?? 200}`}</button></section>
           <p className="footnote">A little more mesobe, every day. <span>✦</span></p>
         </div>
 

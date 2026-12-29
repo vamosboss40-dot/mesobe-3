@@ -256,3 +256,18 @@ describe("redeem codes", () => {
     expect((await getBalances("901")).MESOBE).toBe(50);
   });
 });
+
+describe("daily bonus", () => {
+  it("credits once per user per UTC day and records the ledger row", async () => {
+    const { claimDailyBonus, getDailyBonusStatus, DAILY_BONUS_MESOBE } = await import("./wallet.js");
+    await expect(getDailyBonusStatus("950")).resolves.toEqual({ amount: DAILY_BONUS_MESOBE, claimedToday: false });
+
+    await expect(claimDailyBonus("950")).resolves.toEqual({ credited: DAILY_BONUS_MESOBE });
+    await expect(claimDailyBonus("950")).rejects.toThrow("already claimed today");
+    await expect(getDailyBonusStatus("950")).resolves.toEqual({ amount: DAILY_BONUS_MESOBE, claimedToday: true });
+
+    expect((await getBalances("950")).MESOBE).toBe(DAILY_BONUS_MESOBE);
+    const ledger = await db().select().from(rewardEvents).where(eq(rewardEvents.telegramId, "950"));
+    expect(ledger.filter((row) => row.adType === "daily_bonus")).toHaveLength(1);
+  });
+});
