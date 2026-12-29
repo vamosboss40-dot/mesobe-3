@@ -28,9 +28,9 @@ export function meta() {
 
 const walletItems = [
   { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow" },
-  { title: "Withdraw ETB", detail: "Min 100 ETB", icon: IconWallet, tone: "green" },
-  { title: "Withdraw USDT", detail: "Min 0.5 USDT", icon: IconWallet, tone: "green" },
-  { title: "Set wallet", detail: "Payout details for ETB and USDT", icon: IconTicket, tone: "purple" },
+  { title: "Withdraw ETB", detail: "Min 100 ETB · to Telebirr", icon: IconWallet, tone: "green" },
+  { title: "Withdraw USDT", detail: "Min 0.5 USDT · BEP20 address", icon: IconWallet, tone: "green" },
+  { title: "Set wallet", detail: "Telebirr for ETB · USDT BEP20 for USDT", icon: IconTicket, tone: "purple" },
   { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red" },
 ];
 
