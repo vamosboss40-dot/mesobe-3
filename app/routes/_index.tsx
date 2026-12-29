@@ -109,7 +109,7 @@ export default function HomeRoute() {
             <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MESOBE</span></p><form onSubmit={(event) => { event.preventDefault(); if (!code.trim()) { setMessage("Enter a code to redeem."); return; } redeem.mutate(code.trim()); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit" disabled={redeem.isPending}>Redeem</button></form></div>
           </section>
 
-          <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Mesobe Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" disabled={!dailyBonus.data || dailyBonus.data.claimedToday || claimBonus.isPending} onClick={() => claimBonus.mutate()}>{dailyBonus.data?.claimedToday ? "Claimed today" : `Claim +${dailyBonus.data?.amount ?? 200}`}</button></section>
+          <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Mesobe Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" disabled={!dailyBonus.data || dailyBonus.data.claimedToday || claimBonus.isPending} onClick={() => claimBonus.mutate()}>{dailyBonus.data?.claimedToday ? "Claimed today" : `Claim +${dailyBonus.data?.amount ?? 100}`}</button></section>
           <p className="footnote">A little more mesobe, every day. <span>✦</span></p>
         </div>
 

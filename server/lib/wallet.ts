@@ -538,7 +538,7 @@ export async function redeemCode(telegramId: string, rawCode: string) {
   });
 }
 
-export const DAILY_BONUS_MESOBE = 200;
+export const DAILY_BONUS_MESOBE = 100;
 
 function utcDay(now = Date.now()) {
   return new Date(now).toISOString().slice(0, 10);
