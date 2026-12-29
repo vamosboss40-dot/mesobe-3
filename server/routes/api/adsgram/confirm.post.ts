@@ -12,14 +12,22 @@ import {
 export default defineEventHandler(async (event) => {
   if (!adsgramConfig().debug) return json({ error: "Not found." }, 404);
   const user = await requireVerifiedUser(event.req);
-  if (user instanceof Response) return user;
+  if (user instanceof Response) {
+    console.warn(`[adsgram] confirm rejected before crediting: ${user.status}`);
+    return user;
+  }
 
   const parsed = z
     .object({ adType: z.enum(["reward", "int", "task", "spin"]) })
     .safeParse(await event.req.json().catch(() => null));
-  if (!parsed.success) return json({ error: "Invalid request." }, 400);
+  if (!parsed.success) {
+    console.warn("[adsgram] confirm rejected: invalid body");
+    return json({ error: "Invalid request." }, 400);
+  }
 
-  return json({
-    credited: await creditPendingView(user, parsed.data.adType, "debug"),
-  });
+  const credited = await creditPendingView(user, parsed.data.adType, "debug");
+  if (!credited) {
+    console.warn(`[adsgram] confirm not credited (${parsed.data.adType}): no open session, cap, or cooldown`);
+  }
+  return json({ credited });
 });
