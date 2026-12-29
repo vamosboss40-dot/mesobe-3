@@ -30,6 +30,7 @@ const categories = [
   { id: "Social", label: "Social", icon: IconSpeakerphone },
   { id: "Partner", label: "Partner", icon: IconFriends },
   { id: "Bots", label: "Bots", icon: IconRobot },
+  { id: "Ads", label: "Ad Tasks", icon: IconPlayerPlay },
 ] as const;
 
 export default function TasksRoute() {
@@ -83,11 +84,14 @@ export default function TasksRoute() {
             )}
             {tasks.length ? tasks.map((campaign) => (
               <SocialCampaignCard key={campaign.id} campaign={campaign} onMessage={setMessage} />
-            )) : (
+            )) : category !== "Ads" && (
               <div className="task-empty">No {category.toLowerCase()} tasks yet</div>
             )}
             {category === "Social" && (
               <Link to="/campaigns" className="task-start">Create a channel task</Link>
+            )}
+            {category === "Ads" && (
+              <Link to="/earn" className="task-start">Watch ad task on Earn</Link>
             )}
           </section>
         </div>
