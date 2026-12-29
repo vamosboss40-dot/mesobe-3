@@ -23,10 +23,24 @@ export interface DepositRequest {
   createdAt: number;
 }
 
+export type WithdrawalStatus = "pending" | "completed" | "rejected";
+
+export interface WithdrawalRequest {
+  id: string;
+  currency: "ETB" | "USDT";
+  method: string;
+  amountCents: number;
+  destination: string;
+  status: WithdrawalStatus;
+  adminNote: string | null;
+  createdAt: number;
+}
+
 export interface WalletInfo {
   destinations: Destinations;
   balances: Record<Coin, number>;
   deposits: DepositRequest[];
+  withdrawals: WithdrawalRequest[];
 }
 
 export async function walletApi<T>(
@@ -53,6 +67,14 @@ export const DEPOSIT_STATUS_LABELS: Record<DepositStatus, string> = {
   approved: "Approved",
   rejected: "Rejected",
 };
+
+export const WITHDRAWAL_STATUS_LABELS: Record<WithdrawalStatus, string> = {
+  pending: "Pending payout",
+  completed: "Paid",
+  rejected: "Rejected (refunded)",
+};
+
+export const WITHDRAW_MIN: Record<"ETB" | "USDT", number> = { ETB: 100, USDT: 0.5 };
 
 export function formatCents(cents: number) {
   return (cents / 100).toFixed(2);

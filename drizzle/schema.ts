@@ -207,6 +207,27 @@ export const walletDepositRequests = pgTable(
   ],
 );
 
+export const walletWithdrawalRequests = pgTable(
+  "wallet_withdrawal_requests",
+  {
+    id: text("id").primaryKey(),
+    telegramId: text("telegram_id").notNull(),
+    currency: text("currency").notNull(),
+    method: text("method").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    destination: text("destination").notNull(),
+    status: text("status").notNull().default("pending"),
+    adminNote: text("admin_note"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: bigint("reviewed_at", { mode: "number" }),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    index("wallet_withdrawal_requests_status_idx").on(table.status),
+    index("wallet_withdrawal_requests_user_idx").on(table.telegramId),
+  ],
+);
+
 export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   key: text("key").primaryKey(),
   windowStart: bigint("window_start", { mode: "number" }).notNull(),

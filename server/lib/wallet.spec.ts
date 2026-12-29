@@ -27,8 +27,11 @@ const { takeRateLimit } = await import("./rate-limit.js");
 const {
   approveDeposit,
   getBalances,
+  completeWithdrawal,
   rejectDeposit,
+  rejectWithdrawal,
   requestDeposit,
+  requestWithdrawal,
   respondWallet,
   swapBalance,
   WalletError,
@@ -135,6 +138,58 @@ describe("wallet deposits, swaps, rate limit, and campaign gate", () => {
       swapBalance(USER, { from: "MESOBE", to: "ETB", amount: 11 }),
     ).rejects.toBeInstanceOf(WalletError);
     expect((await getBalances(USER)).MESOBE).toBe(10);
+  });
+
+  it("enforces withdrawal minimums and destination formats", async () => {
+    await fundWallet(USER, { etbCents: 20000, usdtCents: 1000 });
+    await expect(
+      requestWithdrawal(USER, { currency: "ETB", amount: 99, destination: "0912345678" }),
+    ).rejects.toThrow("Minimum withdrawal is 100.00 ETB.");
+    await expect(
+      requestWithdrawal(USER, { currency: "USDT", amount: 0.4, destination: "0x" + "a".repeat(40) }),
+    ).rejects.toThrow("Minimum withdrawal is 0.50 USDT.");
+    await expect(
+      requestWithdrawal(USER, { currency: "ETB", amount: 100, destination: "12345" }),
+    ).rejects.toThrow("valid Telebirr phone");
+    await expect(
+      requestWithdrawal(USER, { currency: "USDT", amount: 1, destination: "0x123" }),
+    ).rejects.toThrow("valid USDT BEP20 address");
+  });
+
+  it("holds the balance on request and refunds it when rejected", async () => {
+    await fundWallet(USER, { etbCents: 20000, usdtCents: 0 });
+    const request = await requestWithdrawal(USER, {
+      currency: "ETB",
+      amount: 150,
+      destination: "0912 345 678",
+    });
+    expect(request).toMatchObject({ status: "pending", destination: "0912345678", amountCents: 15000 });
+    expect((await getBalances(USER)).ETB).toBe(5000);
+
+    await expect(
+      requestWithdrawal(USER, { currency: "ETB", amount: 100, destination: "0912345678" }),
+    ).rejects.toMatchObject({ status: 402 });
+
+    const rejected = await rejectWithdrawal(ADMIN, request.id, "Wrong number");
+    expect(rejected).toMatchObject({ status: "rejected", adminNote: "Wrong number" });
+    expect((await getBalances(USER)).ETB).toBe(20000);
+    await expect(completeWithdrawal(ADMIN, request.id)).rejects.toThrow("already rejected");
+  });
+
+  it("marks a withdrawal paid without touching the balance again", async () => {
+    await fundWallet(USER, { usdtCents: 100, etbCents: 0 });
+    const request = await requestWithdrawal(USER, {
+      currency: "USDT",
+      amount: 1,
+      destination: "0x" + "A".repeat(40),
+    });
+    expect((await getBalances(USER)).USDT).toBe(0);
+
+    const completed = await completeWithdrawal(ADMIN, request.id);
+    expect(completed).toMatchObject({ status: "completed" });
+    expect((await getBalances(USER)).USDT).toBe(0);
+    await expect(rejectWithdrawal(ADMIN, request.id, "Late")).rejects.toThrow("already completed");
+    expect((await getBalances(USER)).USDT).toBe(0);
   });
 
   it("blocks campaign creation until the MESOBE balance covers escrow and fee", async () => {

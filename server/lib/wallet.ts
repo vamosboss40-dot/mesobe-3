@@ -4,7 +4,8 @@ import { ETB_PER_AD, MESOBE_PER_AD } from "../../shared/economics.js";
 import { getDb, schema } from "../db.js";
 import { json, requireTelegramUser } from "./mesobe.js";
 
-const { mesobeWallets, rewardEvents, walletDepositRequests } = schema;
+const { mesobeWallets, rewardEvents, walletDepositRequests, walletWithdrawalRequests } =
+  schema;
 
 type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -333,5 +334,165 @@ export async function swapBalance(
       amount: credit,
     });
     return { debit, credit, from: input.from, to: input.to };
+  });
+}
+
+export const WITHDRAW_MIN_MINOR = { ETB: 10000, USDT: 50 } as const;
+const WITHDRAW_METHOD = { ETB: "telebirr", USDT: "usdt_bep20" } as const;
+const TELEBIRR_PHONE = /^(\+?251|0)?9\d{8}$/;
+const BEP20_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
+
+function normalizeDestination(currency: "ETB" | "USDT", raw: string) {
+  if (currency === "ETB") {
+    const phone = raw.replace(/[\s-]/g, "");
+    if (!TELEBIRR_PHONE.test(phone)) {
+      throw new WalletError("Enter a valid Telebirr phone number.", 400);
+    }
+    return phone;
+  }
+  if (!BEP20_ADDRESS.test(raw)) {
+    throw new WalletError("Enter a valid USDT BEP20 address.", 400);
+  }
+  return raw;
+}
+
+export async function requestWithdrawal(
+  telegramId: string,
+  input: { currency: "ETB" | "USDT"; amount: number; destination: string },
+) {
+  const amountCents = toMinorUnits(input.currency, input.amount);
+  const min = WITHDRAW_MIN_MINOR[input.currency];
+  if (amountCents < min) {
+    throw new WalletError(
+      `Minimum withdrawal is ${(min / 100).toFixed(2)} ${input.currency}.`,
+      400,
+    );
+  }
+  const destination = normalizeDestination(input.currency, input.destination);
+
+  return getDb().transaction(async (tx) => {
+    await ensureWallet(tx, telegramId);
+    const [wallet] = await tx
+      .update(mesobeWallets)
+      .set(
+        input.currency === "ETB"
+          ? { etbCents: sql`${mesobeWallets.etbCents} - ${amountCents}` }
+          : { usdtCents: sql`${mesobeWallets.usdtCents} - ${amountCents}` },
+      )
+      .where(
+        and(
+          eq(mesobeWallets.telegramId, telegramId),
+          gte(balanceColumn(input.currency), amountCents),
+        ),
+      )
+      .returning({ telegramId: mesobeWallets.telegramId });
+    if (!wallet) {
+      throw new WalletError(`You do not have enough ${input.currency} to withdraw.`, 402);
+    }
+
+    const id = crypto.randomUUID();
+    const [request] = await tx
+      .insert(walletWithdrawalRequests)
+      .values({
+        id,
+        telegramId,
+        currency: input.currency,
+        method: WITHDRAW_METHOD[input.currency],
+        amountCents,
+        destination,
+        status: "pending",
+        createdAt: Date.now(),
+      })
+      .returning();
+    await writeLedger(tx, {
+      eventKey: `withdrawal:${id}:debit`,
+      telegramId,
+      adType: "withdrawal",
+      source: WITHDRAW_METHOD[input.currency],
+      currency: input.currency,
+      amount: -amountCents,
+    });
+    return request!;
+  });
+}
+
+export async function listOwnWithdrawals(telegramId: string) {
+  return getDb()
+    .select()
+    .from(walletWithdrawalRequests)
+    .where(eq(walletWithdrawalRequests.telegramId, telegramId))
+    .orderBy(desc(walletWithdrawalRequests.createdAt))
+    .limit(20);
+}
+
+export async function listWithdrawalsByStatus(status: string) {
+  return getDb()
+    .select()
+    .from(walletWithdrawalRequests)
+    .where(eq(walletWithdrawalRequests.status, status))
+    .orderBy(desc(walletWithdrawalRequests.createdAt))
+    .limit(100);
+}
+
+export async function completeWithdrawal(adminId: string, id: string) {
+  return getDb().transaction(async (tx) => {
+    const [request] = await tx
+      .select()
+      .from(walletWithdrawalRequests)
+      .where(eq(walletWithdrawalRequests.id, id))
+      .for("update");
+    if (!request) throw new WalletError("Withdrawal not found.", 404);
+    if (request.status !== "pending") {
+      throw new WalletError(`This withdrawal is already ${request.status}.`, 409);
+    }
+    const [completed] = await tx
+      .update(walletWithdrawalRequests)
+      .set({ status: "completed", reviewedBy: adminId, reviewedAt: Date.now() })
+      .where(eq(walletWithdrawalRequests.id, id))
+      .returning();
+    return completed!;
+  });
+}
+
+export async function rejectWithdrawal(adminId: string, id: string, note: string) {
+  return getDb().transaction(async (tx) => {
+    const [request] = await tx
+      .select()
+      .from(walletWithdrawalRequests)
+      .where(eq(walletWithdrawalRequests.id, id))
+      .for("update");
+    if (!request) throw new WalletError("Withdrawal not found.", 404);
+    if (request.status !== "pending") {
+      throw new WalletError(`This withdrawal is already ${request.status}.`, 409);
+    }
+    const currency = request.currency as "ETB" | "USDT";
+    const [rejected] = await tx
+      .update(walletWithdrawalRequests)
+      .set({
+        status: "rejected",
+        adminNote: note,
+        reviewedBy: adminId,
+        reviewedAt: Date.now(),
+      })
+      .where(eq(walletWithdrawalRequests.id, id))
+      .returning();
+    await ensureWallet(tx, request.telegramId);
+    await tx
+      .update(mesobeWallets)
+      .set(
+        currency === "ETB"
+          ? { etbCents: sql`${mesobeWallets.etbCents} + ${request.amountCents}` }
+          : { usdtCents: sql`${mesobeWallets.usdtCents} + ${request.amountCents}` },
+      )
+      .where(eq(mesobeWallets.telegramId, request.telegramId));
+    await writeLedger(tx, {
+      eventKey: `withdrawal:${id}:refund`,
+      telegramId: request.telegramId,
+      adType: "withdrawal",
+      source: "withdrawal_rejected",
+      currency,
+      amount: request.amountCents,
+    });
+    return rejected!;
   });
 }

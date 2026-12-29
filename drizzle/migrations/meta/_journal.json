@@ -43,6 +43,13 @@
       "when": 1798551516965,
       "tag": "0005_foamy_scourge",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798553277286,
+      "tag": "0006_free_skrulls",
+      "breakpoints": true
     }
   ]
 }

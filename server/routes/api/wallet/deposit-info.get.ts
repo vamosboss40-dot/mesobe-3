@@ -5,6 +5,7 @@ import {
   depositDestinations,
   getBalances,
   listOwnDeposits,
+  listOwnWithdrawals,
   respondWallet,
 } from "../../../lib/wallet.js";
 
@@ -16,5 +17,6 @@ export default defineEventHandler(async (event) => {
     destinations: depositDestinations(),
     balances: await getBalances(user),
     deposits: await listOwnDeposits(user),
+    withdrawals: await listOwnWithdrawals(user),
   }));
 });

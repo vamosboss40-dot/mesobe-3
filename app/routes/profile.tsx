@@ -20,7 +20,7 @@ import { ETB_PER_USDT, mesobeForEtb } from "../../shared/economics";
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 import { WalletSheet } from "@/components/wallet/WalletSheet";
 
-type WalletTab = "topup" | "swap";
+type WalletTab = "topup" | "swap" | "withdraw";
 
 export function meta() {
   return [
@@ -32,10 +32,10 @@ export function meta() {
 const walletItems: { title: string; detail: string; icon: typeof IconWallet; tone: string; tab?: WalletTab }[] = [
   { title: "Top up", detail: "Deposit ETB via Telebirr or USDT via BEP20", icon: IconWallet, tone: "green", tab: "topup" },
   { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow", tab: "swap" },
-  { title: "Withdraw ETB", detail: "Min 100 ETB · to Telebirr", icon: IconWallet, tone: "green" },
-  { title: "Withdraw USDT", detail: "Min 0.5 USDT · BEP20 address", icon: IconWallet, tone: "green" },
+  { title: "Withdraw ETB", detail: "Min 100 ETB · to Telebirr", icon: IconWallet, tone: "green", tab: "withdraw" },
+  { title: "Withdraw USDT", detail: "Min 0.5 USDT · BEP20 address", icon: IconWallet, tone: "green", tab: "withdraw" },
   { title: "Set wallet", detail: "Telebirr for ETB · USDT BEP20 for USDT", icon: IconTicket, tone: "purple" },
-  { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red" },
+  { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red", tab: "withdraw" },
 ];
 
 const helpItems = [

@@ -3,13 +3,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
   DEPOSIT_STATUS_LABELS,
+  WITHDRAW_MIN,
+  WITHDRAWAL_STATUS_LABELS,
   formatCents,
   walletApi,
   type Coin,
   type WalletInfo,
 } from "@/lib/wallet";
 
-type Tab = "topup" | "swap";
+type Tab = "topup" | "swap" | "withdraw";
 
 const COINS: Coin[] = ["MESOBE", "ETB", "USDT"];
 
@@ -40,6 +42,7 @@ export function WalletSheet({
           <div role="tablist" className="wallet-tabs">
             <button role="tab" aria-selected={tab === "topup"} onClick={() => setTab("topup")}>Top up</button>
             <button role="tab" aria-selected={tab === "swap"} onClick={() => setTab("swap")}>Swap</button>
+            <button role="tab" aria-selected={tab === "withdraw"} onClick={() => setTab("withdraw")}>Withdraw</button>
           </div>
           <button aria-label="Close" onClick={onClose}>×</button>
         </header>
@@ -60,6 +63,9 @@ export function WalletSheet({
         )}
         {tab === "swap" && info.data && (
           <SwapForm balances={info.data.balances} onSwapped={setNotice} />
+        )}
+        {tab === "withdraw" && info.data && (
+          <WithdrawForm info={info.data} onSubmitted={setNotice} />
         )}
         {notice && <p className="wallet-notice" role="status">{notice}</p>}
       </div>
@@ -204,6 +210,71 @@ function SwapForm({ balances, onSwapped }: { balances: Record<Coin, number>; onS
       <p className="wallet-muted">Available: {from === "MESOBE" ? balances.MESOBE.toLocaleString("en-US") : formatCents(balances[from])} {from}</p>
       {error && <p className="wallet-error">{error}</p>}
       <button type="submit" disabled={swap.isPending}>Swap</button>
+    </form>
+  );
+}
+
+function WithdrawForm({ info, onSubmitted }: { info: WalletInfo; onSubmitted: (message: string) => void }) {
+  const queryClient = useQueryClient();
+  const [currency, setCurrency] = useState<"ETB" | "USDT">("ETB");
+  const [amount, setAmount] = useState("");
+  const [destination, setDestination] = useState("");
+  const [error, setError] = useState("");
+
+  const available = currency === "ETB" ? info.balances.ETB : info.balances.USDT;
+
+  const submit = useMutation({
+    mutationFn: () =>
+      walletApi("wallet/withdrawals", {
+        body: { currency, amount: Number(amount), destination: destination.trim() },
+      }),
+    onSuccess: () => {
+      setAmount("");
+      setError("");
+      onSubmitted("Withdrawal requested. It will be paid after review.");
+      void queryClient.invalidateQueries({ queryKey: ["wallet-info"] });
+    },
+    onError: (err: Error) => setError(err.message),
+  });
+
+  return (
+    <form
+      className="wallet-form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit.mutate();
+      }}
+    >
+      <label>
+        Currency
+        <select value={currency} onChange={(event) => setCurrency(event.target.value as "ETB" | "USDT")}>
+          <option value="ETB">ETB to Telebirr</option>
+          <option value="USDT">USDT via BEP20</option>
+        </select>
+      </label>
+      <label>
+        Amount ({currency}, min {WITHDRAW_MIN[currency]})
+        <input type="number" min={WITHDRAW_MIN[currency]} step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} required />
+      </label>
+      <p className="wallet-muted">Available: {formatCents(available)} {currency}</p>
+      <label>
+        {currency === "ETB" ? "Telebirr phone number" : "USDT BEP20 address (0x…)"}
+        <input value={destination} onChange={(event) => setDestination(event.target.value)} maxLength={64} required />
+      </label>
+      {error && <p className="wallet-error">{error}</p>}
+      <button type="submit" disabled={submit.isPending}>Request withdrawal</button>
+
+      <h4>Your withdrawals</h4>
+      {info.withdrawals.length === 0 && <p className="wallet-muted">No withdrawals yet.</p>}
+      <ul className="wallet-history">
+        {info.withdrawals.map((withdrawal) => (
+          <li key={withdrawal.id}>
+            <span>{withdrawal.currency} {formatCents(withdrawal.amountCents)}</span>
+            <span className={`deposit-badge ${withdrawal.status}`}>{WITHDRAWAL_STATUS_LABELS[withdrawal.status]}</span>
+            {withdrawal.adminNote && <small>{withdrawal.adminNote}</small>}
+          </li>
+        ))}
+      </ul>
     </form>
   );
 }
