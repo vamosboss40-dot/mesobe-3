@@ -90,7 +90,7 @@ function DbSyncSetup() {
 }
 
 // Keep in sync with workspaceAppPublicPaths in server/plugins/auth.ts.
-const PUBLIC_PATHS = ["/", "/tasks", "/earn", "/refer", "/profile"];
+const PUBLIC_PATHS = ["/", "/tasks", "/earn", "/refer", "/profile", "/admin", "/admin/deposits", "/admin/withdrawals", "/admin/redeem-codes"];
 
 export default function Root() {
   const isPublicPath = PUBLIC_PATHS.includes(useLocation().pathname);
