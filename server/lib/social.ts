@@ -27,7 +27,7 @@ type Db = ReturnType<typeof getDb>;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 const OWNER_ROLES = ["creator", "administrator"];
-const JOIN_ROLES = ["creator", "administrator", "member"];
+export const JOIN_ROLES = ["creator", "administrator", "member"];
 const CHAT_TYPES = ["channel", "supergroup"];
 const REPORT_FLAG_THRESHOLD = 3;
 const VERIFY_LIMIT = 10;

@@ -1,13 +1,14 @@
 import { defineEventHandler, getRouterParam } from "h3";
 import { z } from "zod";
 
-import { json, requireTelegramUser } from "../../../../../lib/mesobe.js";
+import { json} from "../../../../../lib/mesobe.js";
+import { requireVerifiedUser } from "../../../../../lib/access.js";
 import { claimRefund, respond } from "../../../../../lib/social.js";
 
 const id = z.string().uuid();
 
 export default defineEventHandler(async (event) => {
-  const user = requireTelegramUser(event.req);
+  const user = await requireVerifiedUser(event.req);
   if (user instanceof Response) return user;
 
   const campaignId = id.safeParse(getRouterParam(event, "id"));

@@ -476,3 +476,13 @@
 .camp-submit { width: 100%; min-height: 52px; border: 0; border-radius: 16px; background: linear-gradient(120deg, #f7d648, #f0a820); color: #2a1c00; font-size: 16px; font-weight: 800; letter-spacing: .02em; cursor: pointer; box-shadow: 0 10px 24px #f0a82044; transition: transform .15s, filter .2s; }
 .camp-submit:active { transform: scale(.98); }
 .camp-submit:disabled { filter: grayscale(.4); opacity: .7; cursor: default; }
+
+.join-gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
+.join-gate-card { width: min(100%, 420px); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 26px 20px; border: 1px solid #1f4a26; border-radius: 22px; background: radial-gradient(120% 90% at 100% 0%, #1d4a22 0%, #0c1f10 60%); box-shadow: 0 14px 34px #00000055; text-align: center; }
+.join-gate-card h2 { margin: 0; color: #f0f5ec; font-size: 22px; }
+.join-gate-card p { margin: 0; color: #a9bca5; font-size: 14px; line-height: 1.5; }
+.join-gate-icon { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; color: #b6f35a; background: #0a290d; border: 1px solid #2f5f36; }
+.join-gate-list { width: 100%; list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.join-gate-list li { display: grid; gap: 4px; justify-items: stretch; }
+.join-gate-missing { color: #f0a820; font-size: 12px; font-weight: 700; }
+.join-gate-message { color: #f0c82b !important; font-weight: 600; }

@@ -1,10 +1,10 @@
 import { defineEventHandler } from "h3";
 import { z } from "zod";
 
+import { requireVerifiedUser } from "../../../lib/access.js";
 import {
   cancelSession,
   json,
-  requireTelegramUser,
   startSession,
 } from "../../../lib/mesobe.js";
 import { recordRequestIp } from "../../../lib/referrals.js";
@@ -15,7 +15,7 @@ const body = z.union([
 ]);
 
 export default defineEventHandler(async (event) => {
-  const user = requireTelegramUser(event.req);
+  const user = await requireVerifiedUser(event.req);
   if (user instanceof Response) return user;
   await recordRequestIp(user, event);
 

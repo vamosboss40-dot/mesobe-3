@@ -1,17 +1,17 @@
 import { defineEventHandler } from "h3";
 import { z } from "zod";
 
+import { requireVerifiedUser } from "../../../lib/access.js";
 import {
   adsgramConfig,
   creditPendingView,
   json,
-  requireTelegramUser,
 } from "../../../lib/mesobe.js";
 
 // Adsgram sends no reward callback for test ads, so this stands in for it.
 export default defineEventHandler(async (event) => {
   if (!adsgramConfig().debug) return json({ error: "Not found." }, 404);
-  const user = requireTelegramUser(event.req);
+  const user = await requireVerifiedUser(event.req);
   if (user instanceof Response) return user;
 
   const parsed = z

@@ -17,6 +17,7 @@ import {
 } from "react-router";
 import type { LinksFunction } from "react-router";
 
+import { JoinGate } from "@/components/access/JoinGate";
 import { Layout as AppLayout } from "@/components/layout/Layout";
 import { AppToolkitProvider } from "@/components/ui/toolkit-provider";
 import { useNavigationState } from "@/hooks/use-navigation-state";
@@ -102,9 +103,11 @@ export default function Root() {
         isPublicPath={isPublicPath}
       >
         {!isPublicPath && <DbSyncSetup />}
-        <AppLayout>
-          <Outlet />
-        </AppLayout>
+        <JoinGate>
+          <AppLayout>
+            <Outlet />
+          </AppLayout>
+        </JoinGate>
       </AppProviders>
     </AppToolkitProvider>
   );

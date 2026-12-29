@@ -290,3 +290,9 @@ export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   windowStart: bigint("window_start", { mode: "number" }).notNull(),
   count: integer("count").notNull(),
 });
+
+export const accessGates = pgTable("access_gates", {
+  telegramId: text("telegram_id").primaryKey(),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  verifiedAt: bigint("verified_at", { mode: "number" }),
+});
