@@ -8,6 +8,7 @@ import {
 
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 import { WalletSheet } from "@/components/wallet/WalletSheet";
+import { AdminNavLink } from "@/components/AdminNavLink";
 
 export function meta() {
   return [
@@ -84,7 +85,7 @@ export default function HomeRoute() {
           <p className="footnote">A little more mesobe, every day. <span>✦</span></p>
         </div>
 
-        <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({ label, icon: Icon }) => label === "Home" || label === "Tasks" || label === "Earn" || label === "Refer" || label === "Profile" ? <Link key={label} to={label === "Home" ? "/" : label === "Tasks" ? "/tasks" : label === "Earn" ? "/earn" : label === "Refer" ? "/refer" : "/profile"} className={label === "Home" ? "selected" : ""} aria-current={label === "Home" ? "page" : undefined} onClick={() => label === "Home" && window.scrollTo({ top: 0, behavior: "smooth" })}><Icon size={23} stroke={1.8} /><span>{label}</span></Link> : <button key={label} onClick={() => comingSoon(label)}><Icon size={23} stroke={1.8} /><span>{label}</span></button>)}</nav>
+        <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({ label, icon: Icon }) => label === "Home" || label === "Tasks" || label === "Earn" || label === "Refer" || label === "Profile" ? <Link key={label} to={label === "Home" ? "/" : label === "Tasks" ? "/tasks" : label === "Earn" ? "/earn" : label === "Refer" ? "/refer" : "/profile"} className={label === "Home" ? "selected" : ""} aria-current={label === "Home" ? "page" : undefined} onClick={() => label === "Home" && window.scrollTo({ top: 0, behavior: "smooth" })}><Icon size={23} stroke={1.8} /><span>{label}</span></Link> : <button key={label} onClick={() => comingSoon(label)}><Icon size={23} stroke={1.8} /><span>{label}</span></button>)}<AdminNavLink /></nav>
       </div>
       <WalletSheet key={walletOpen ? "open" : "closed"} open={walletOpen} initialTab="withdraw" onClose={() => setWalletOpen(false)} />
       {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}

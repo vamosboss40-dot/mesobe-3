@@ -15,6 +15,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { AdminNavLink } from "@/components/AdminNavLink";
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 import { walletApi } from "@/lib/wallet";
 import { REFERRAL_REWARD_MESOBE } from "../../shared/economics";
@@ -115,6 +116,7 @@ export default function ReferRoute() {
           <Link to="/earn"><IconPlayerPlay size={23} stroke={1.8} /><span>Earn</span></Link>
           <Link to="/refer" className="selected" aria-current="page"><IconUsers size={23} stroke={1.8} /><span>Refer</span></Link>
           <Link to="/profile"><IconUser size={23} stroke={1.8} /><span>Profile</span></Link>
+          <AdminNavLink />
         </nav>
       </div>
       {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}

@@ -19,6 +19,7 @@ import {
 import { ETB_PER_USDT, mesobeForEtb } from "../../shared/economics";
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 import { WalletSheet } from "@/components/wallet/WalletSheet";
+import { AdminNavLink } from "@/components/AdminNavLink";
 
 type WalletTab = "topup" | "swap" | "withdraw";
 
@@ -133,6 +134,7 @@ export default function ProfileRoute() {
           <Link to="/earn"><IconPlayerPlay size={23} stroke={1.8} /><span>Earn</span></Link>
           <Link to="/refer"><IconUsers size={23} stroke={1.8} /><span>Refer</span></Link>
           <Link to="/profile" className="selected" aria-current="page"><IconUser size={23} stroke={1.8} /><span>Profile</span></Link>
+          <AdminNavLink />
         </nav>
       </div>
       <WalletSheet key={walletTab ?? "closed"} open={walletTab !== null} initialTab={walletTab ?? "topup"} onClose={() => setWalletTab(null)} />
