@@ -235,6 +235,24 @@ export const walletPayoutAddresses = pgTable("wallet_payout_addresses", {
   updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
 });
 
+export const redeemCodes = pgTable("redeem_codes", {
+  code: text("code").primaryKey(),
+  amountMesobe: integer("amount_mesobe").notNull(),
+  maxRedemptions: integer("max_redemptions").notNull(),
+  redeemedCount: integer("redeemed_count").notNull().default(0),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});
+
+export const redeemCodeClaims = pgTable(
+  "redeem_code_claims",
+  {
+    code: text("code").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.code, table.telegramId] })],
+);
+
 export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   key: text("key").primaryKey(),
   windowStart: bigint("window_start", { mode: "number" }).notNull(),

@@ -15,6 +15,7 @@ export default function AdminIndexRoute() {
           <h1>Admin</h1>
           <p><Link to="/admin/deposits">Deposits</Link></p>
           <p><Link to="/admin/withdrawals">Withdrawals</Link></p>
+          <p><Link to="/admin/redeem-codes">Redeem codes</Link></p>
         </div>
       </div>
     </main>

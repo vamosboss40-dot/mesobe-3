@@ -57,6 +57,13 @@
       "when": 1798554165693,
       "tag": "0007_wild_sunfire",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798555094974,
+      "tag": "0008_sudden_medusa",
+      "breakpoints": true
     }
   ]
 }

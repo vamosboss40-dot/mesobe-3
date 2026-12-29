@@ -28,6 +28,8 @@ const {
   approveDeposit,
   getBalances,
   completeWithdrawal,
+  createRedeemCode,
+  redeemCode,
   rejectDeposit,
   rejectWithdrawal,
   requestDeposit,
@@ -226,5 +228,31 @@ describe("saved payout addresses", () => {
     const { savePayoutAddresses } = await import("./wallet.js");
     await expect(savePayoutAddresses("951", { telebirr: "123" })).rejects.toBeInstanceOf(WalletError);
     await expect(savePayoutAddresses("951", { usdtBep20: "0x123" })).rejects.toBeInstanceOf(WalletError);
+  });
+});
+
+describe("redeem codes", () => {
+  beforeAll(async () => {
+    const instance = drizzle(new PGlite(), { schema });
+    await migrate(instance, { migrationsFolder: "./drizzle/migrations" });
+    hoisted.db = instance;
+  });
+
+  it("credits a code once per user and enforces the total use limit", async () => {
+    await createRedeemCode({ code: "meso-2026", amountMesobe: 50, maxRedemptions: 2 });
+    await expect(
+      createRedeemCode({ code: "MESO-2026", amountMesobe: 50, maxRedemptions: 2 }),
+    ).rejects.toThrow("already exists");
+    await expect(
+      createRedeemCode({ code: "a!", amountMesobe: 50, maxRedemptions: 2 }),
+    ).rejects.toThrow("Use 4-32");
+
+    await expect(redeemCode("901", " meso-2026 ")).resolves.toEqual({ credited: 50 });
+    await expect(redeemCode("901", "MESO-2026")).rejects.toThrow("already redeemed");
+    await expect(redeemCode("902", "MESO-2026")).resolves.toEqual({ credited: 50 });
+    await expect(redeemCode("903", "MESO-2026")).rejects.toThrow("fully used");
+    await expect(redeemCode("904", "NOPE-CODE")).rejects.toThrow("not found");
+
+    expect((await getBalances("901")).MESOBE).toBe(50);
   });
 });

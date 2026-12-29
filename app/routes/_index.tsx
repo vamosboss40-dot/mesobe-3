@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowsExchange, IconCheck, IconPlayerPlay,
   IconDownload, IconGift, IconHome, IconListCheck, IconMoon, IconRefresh,
@@ -7,6 +8,7 @@ import {
 } from "@tabler/icons-react";
 
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
+import { walletApi } from "@/lib/wallet";
 import { WalletSheet } from "@/components/wallet/WalletSheet";
 import { AdminNavLink } from "@/components/AdminNavLink";
 
@@ -31,7 +33,17 @@ export default function HomeRoute() {
   const [softLight, setSoftLight] = useState(false);
   const [walletTab, setWalletTab] = useState<"swap" | "withdraw" | null>(null);
 
+  const queryClient = useQueryClient();
   const status = useMesobeStatus().data;
+  const redeem = useMutation({
+    mutationFn: (value: string) => walletApi<{ credited: number }>("wallet/redeem", { body: { code: value } }),
+    onSuccess: (result) => {
+      setCode("");
+      setMessage(`+${result.credited} MESOBE added.`);
+      void queryClient.invalidateQueries({ queryKey: ["mesobe-status"] });
+    },
+    onError: (error: Error) => setMessage(error.message),
+  });
   const balance = status?.balance;
 
   const comingSoon = (name: string) => setMessage(`${name} is coming soon.`);
@@ -78,7 +90,7 @@ export default function HomeRoute() {
 
           <section className="redeem card">
             <span className="ticket"><IconTicket size={27} /></span>
-            <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MESOBE</span></p><form onSubmit={(event) => { event.preventDefault(); setMessage(code.trim() ? "Code redemption is coming soon." : "Enter a code to redeem."); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit">Redeem</button></form></div>
+            <div className="redeem-body"><p><strong>Have a code?</strong> <span>Redeem for free MESOBE</span></p><form onSubmit={(event) => { event.preventDefault(); if (!code.trim()) { setMessage("Enter a code to redeem."); return; } redeem.mutate(code.trim()); }}><input value={code} onChange={(event) => setCode(event.target.value)} placeholder="Enter code" aria-label="Enter code" /><button type="submit" disabled={redeem.isPending}>Redeem</button></form></div>
           </section>
 
           <section className="daily card"><div className="daily-head"><span className="gift-emoji">🎁</span><div><span className="eyebrow">DAILY BONUS</span><h2>Mesobe Drop</h2><p>Keep your invite link in your bio</p></div></div><button className="gold-button" onClick={() => comingSoon("Daily bonus")}>Claim +200</button></section>

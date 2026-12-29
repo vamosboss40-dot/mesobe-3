@@ -6,6 +6,8 @@ import { json, requireTelegramUser } from "./mesobe.js";
 
 const {
   mesobeWallets,
+  redeemCodeClaims,
+  redeemCodes,
   rewardEvents,
   walletDepositRequests,
   walletPayoutAddresses,
@@ -459,6 +461,80 @@ export async function savePayoutAddresses(
     .values({ telegramId, telebirrPhone: telebirrPhone ?? null, usdtBep20Address: usdtBep20Address ?? null, updatedAt: updates.updatedAt })
     .onConflictDoUpdate({ target: walletPayoutAddresses.telegramId, set: updates });
   return getPayoutAddresses(telegramId);
+}
+
+const REDEEM_CODE = /^[A-Z0-9_-]{4,32}$/;
+
+export async function createRedeemCode(input: {
+  code: string;
+  amountMesobe: number;
+  maxRedemptions: number;
+}) {
+  const code = input.code.trim().toUpperCase();
+  if (!REDEEM_CODE.test(code)) {
+    throw new WalletError("Use 4-32 letters, digits, _ or -.", 400);
+  }
+  const [created] = await getDb()
+    .insert(redeemCodes)
+    .values({
+      code,
+      amountMesobe: input.amountMesobe,
+      maxRedemptions: input.maxRedemptions,
+      createdAt: Date.now(),
+    })
+    .onConflictDoNothing()
+    .returning();
+  if (!created) throw new WalletError("This code already exists.", 409);
+  return created;
+}
+
+export async function listRedeemCodes() {
+  return getDb()
+    .select()
+    .from(redeemCodes)
+    .orderBy(desc(redeemCodes.createdAt))
+    .limit(200);
+}
+
+export async function redeemCode(telegramId: string, rawCode: string) {
+  const code = rawCode.trim().toUpperCase();
+  return getDb().transaction(async (tx) => {
+    const [row] = await tx
+      .select()
+      .from(redeemCodes)
+      .where(eq(redeemCodes.code, code))
+      .for("update");
+    if (!row) throw new WalletError("Code not found.", 404);
+    if (row.redeemedCount >= row.maxRedemptions) {
+      throw new WalletError("This code has been fully used.", 409);
+    }
+
+    const [claim] = await tx
+      .insert(redeemCodeClaims)
+      .values({ code, telegramId, createdAt: Date.now() })
+      .onConflictDoNothing()
+      .returning();
+    if (!claim) throw new WalletError("You already redeemed this code.", 409);
+
+    await tx
+      .update(redeemCodes)
+      .set({ redeemedCount: sql`${redeemCodes.redeemedCount} + 1` })
+      .where(eq(redeemCodes.code, code));
+    await ensureWallet(tx, telegramId);
+    await tx
+      .update(mesobeWallets)
+      .set({ balance: sql`${balanceColumn("MESOBE")} + ${row.amountMesobe}` })
+      .where(eq(mesobeWallets.telegramId, telegramId));
+    await writeLedger(tx, {
+      eventKey: `redeem:${code}:${telegramId}`,
+      telegramId,
+      adType: "redeem",
+      source: "redeem_code",
+      currency: "MESOBE",
+      amount: row.amountMesobe,
+    });
+    return { credited: row.amountMesobe };
+  });
 }
 
 export async function listWithdrawalsByStatus(status: string) {
