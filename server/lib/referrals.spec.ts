@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const hoisted = vi.hoisted(() => ({ db: null as unknown }));
@@ -120,6 +120,42 @@ describe("referrals", () => {
       .from(schema.referrals)
       .where(eq(schema.referrals.inviteeTelegramId, "7011"));
     expect(referral).toMatchObject({ blockedReason: "shared_ip", qualifiedAt: null });
+  });
+
+  it("rejects every referral whose invitees share an IP with each other", async () => {
+    await db()
+      .insert(schema.clientIps)
+      .values([
+        { telegramId: "7021", ip: "10.0.0.2", lastSeenAt: 1 },
+        { telegramId: "7022", ip: "10.0.0.2", lastSeenAt: 1 },
+      ]);
+    await recordReferral("7021", "7020");
+    await recordReferral("7022", "7020");
+
+    const spy = vi.spyOn(Date, "now");
+    let now = Date.now();
+    try {
+      for (let watched = 1; watched <= REFERRAL_QUALIFY_ADS; watched++) {
+        now += 60_000;
+        spy.mockReturnValue(now);
+        for (const invitee of ["7021", "7022"]) {
+          await startSession(invitee, "reward");
+          await creditPendingView(invitee, "reward", "adsgram");
+        }
+      }
+    } finally {
+      spy.mockRestore();
+    }
+
+    expect(await balanceOf("7020")).toBe(0);
+    const rows = await db()
+      .select()
+      .from(schema.referrals)
+      .where(inArray(schema.referrals.inviteeTelegramId, ["7021", "7022"]));
+    expect(rows.map((row) => row.blockedReason)).toEqual([
+      "shared_ip",
+      "shared_ip",
+    ]);
   });
 
   it("does not record a referral for an invitee who already has a referral", async () => {

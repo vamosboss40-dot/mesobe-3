@@ -1,4 +1,4 @@
-import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, count, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { getRequestIP, type H3Event } from "h3";
 
 import {
@@ -70,17 +70,27 @@ export async function creditReferralIfQualified(
     );
   if ((watchedRow?.watched ?? 0) < REFERRAL_QUALIFY_ADS) return;
 
-  const referrerIps = tx
+  const inviteeIps = tx
     .select({ ip: clientIps.ip })
     .from(clientIps)
-    .where(eq(clientIps.telegramId, referral.referrerTelegramId));
+    .where(eq(clientIps.telegramId, inviteeId));
   const [shared] = await tx
     .select({ shared: count() })
     .from(clientIps)
     .where(
       and(
-        eq(clientIps.telegramId, inviteeId),
-        inArray(clientIps.ip, referrerIps),
+        ne(clientIps.telegramId, inviteeId),
+        inArray(clientIps.ip, inviteeIps),
+        or(
+          eq(clientIps.telegramId, referral.referrerTelegramId),
+          inArray(
+            clientIps.telegramId,
+            tx
+              .select({ id: referrals.inviteeTelegramId })
+              .from(referrals)
+              .where(ne(referrals.inviteeTelegramId, inviteeId)),
+          ),
+        ),
       ),
     );
   if ((shared?.shared ?? 0) > 0) {
@@ -132,7 +142,12 @@ export async function getReferralOverview(telegramId: string) {
       active: count(referrals.qualifiedAt),
     })
     .from(referrals)
-    .where(eq(referrals.referrerTelegramId, telegramId));
+    .where(
+      and(
+        eq(referrals.referrerTelegramId, telegramId),
+        isNull(referrals.blockedReason),
+      ),
+    );
   const [earned] = await getDb()
     .select({
       total: sql<number>`coalesce(sum(${rewardEvents.amount}), 0)`,
