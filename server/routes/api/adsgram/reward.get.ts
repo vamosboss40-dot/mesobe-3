@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const userId = String(query.userId ?? "");
-  const blockId = String(query.blockId ?? "");
+  const blockId = String(query.blockId ?? "").replace(/^task-/, "");
   const { blockIds } = adsgramConfig();
   // The amount always comes from the server rules, never from the URL.
   const adType = AD_TYPES.find((type) => blockId && blockIds[type] === blockId);

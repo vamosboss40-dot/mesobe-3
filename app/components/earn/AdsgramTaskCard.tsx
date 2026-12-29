@@ -75,7 +75,7 @@ export function AdsgramTaskCard(props: Props) {
             key: attempt,
             ref: taskRef,
             class: "adsgram-task",
-            "data-block-id": blockId,
+            "data-block-id": `task-${blockId}`,
             "data-debug": String(debug),
           },
           <span slot="reward">+{reward} MELON</span>,

@@ -54,7 +54,9 @@ export default defineEventHandler(async (event) => {
     const miniAppUrl =
       process.env.TELEGRAM_MINI_APP_URL || process.env.RENDER_EXTERNAL_URL; // config-ok: deploy URL
     if (miniAppUrl) {
-      await sendWelcome(update.message.chat.id, miniAppUrl);
+      await sendWelcome(update.message.chat.id, miniAppUrl).catch((error) =>
+        console.error("[telegram] sendMessage request error:", error),
+      );
     } else {
       console.error("[telegram] No TELEGRAM_MINI_APP_URL or RENDER_EXTERNAL_URL; cannot reply to /start");
     }
