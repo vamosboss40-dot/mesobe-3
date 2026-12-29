@@ -91,7 +91,7 @@ async function getWallet(telegramId: string) {
     .select()
     .from(melonWallets)
     .where(eq(melonWallets.telegramId, telegramId));
-  return wallet;
+  return wallet!;
 }
 
 async function recentCredits(telegramId: string, adType: AdType, now: number) {
@@ -126,7 +126,7 @@ export async function getStatus(
       reward,
       cap,
       used: credits.length,
-      resetsAt: full ? credits[0].creditedAt! + CAP_WINDOW_MS : null,
+      resetsAt: full ? credits[0]!.creditedAt! + CAP_WINDOW_MS : null,
     };
   }
 
@@ -211,7 +211,7 @@ export async function creditPendingView(telegramId: string, adType: AdType) {
   const now = Date.now();
   const { cap } = RULES[adType];
   const credits = await recentCredits(telegramId, adType, now);
-  const last = credits.at(-1)?.creditedAt ?? 0;
+  const last = credits[credits.length - 1]?.creditedAt ?? 0;
   if (now - last < REPLAY_GAP_MS) return false;
   if (cap !== null && credits.length >= cap) return false;
 

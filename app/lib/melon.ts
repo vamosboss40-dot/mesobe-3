@@ -1,7 +1,7 @@
 import { appPath } from "@agent-native/core/client/api-path";
 import { useQuery } from "@tanstack/react-query";
 
-import { getTelegramInitData } from "@/lib/adsgram";
+import { getTelegramInitData } from "@/lib/telegram";
 
 import type { MelonStatus } from "../../shared/adsgram";
 
@@ -9,10 +9,10 @@ export async function melonApi<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(appPath(`/api/adsgram/${path}`), {
     method: body ? "POST" : "GET",
     headers: {
-      "x-telegram-init-data": await getTelegramInitData(),
+      "x-telegram-init-data": getTelegramInitData(),
       ...(body ? { "content-type": "application/json" } : {}),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? JSON.stringify(body) : null,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
