@@ -86,11 +86,11 @@ export function toMinorUnits(currency: Currency, amount: number) {
   return cents;
 }
 
-async function ensureWallet(tx: Tx, telegramId: string) {
+export async function ensureWallet(tx: Tx, telegramId: string) {
   await tx.insert(mesobeWallets).values({ telegramId }).onConflictDoNothing();
 }
 
-async function writeLedger(
+export async function writeLedger(
   tx: Tx,
   entry: {
     eventKey: string;

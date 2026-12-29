@@ -66,7 +66,11 @@ export async function creditReferralIfQualified(
     .select({ watched: count() })
     .from(adViews)
     .where(
-      and(eq(adViews.telegramId, inviteeId), eq(adViews.status, "credited")),
+      and(
+        eq(adViews.telegramId, inviteeId),
+        eq(adViews.status, "credited"),
+        ne(adViews.adType, "spin"),
+      ),
     );
   if ((watchedRow?.watched ?? 0) < REFERRAL_QUALIFY_ADS) return;
 

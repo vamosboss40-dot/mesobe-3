@@ -263,6 +263,27 @@ export const dailyBonusClaims = pgTable(
   (table) => [primaryKey({ columns: [table.telegramId, table.day] })],
 );
 
+export const spinDays = pgTable(
+  "spin_days",
+  {
+    telegramId: text("telegram_id").notNull(),
+    day: text("day").notNull(),
+    spinsUsed: integer("spins_used").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.telegramId, table.day] })],
+);
+
+export const luckyBoxOpens = pgTable(
+  "lucky_box_opens",
+  {
+    telegramId: text("telegram_id").notNull(),
+    boxNumber: integer("box_number").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.telegramId, table.boxNumber] })],
+);
+
 export const rateLimitBuckets = pgTable("rate_limit_buckets", {
   key: text("key").primaryKey(),
   windowStart: bigint("window_start", { mode: "number" }).notNull(),

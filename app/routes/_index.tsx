@@ -10,6 +10,7 @@ import {
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
 import { walletApi } from "@/lib/wallet";
 import { WalletSheet } from "@/components/wallet/WalletSheet";
+import { BoxSheet, SpinSheet, useGamesStatus } from "@/components/games/GameSheets";
 import { AdminNavLink } from "@/components/AdminNavLink";
 
 export function meta() {
@@ -32,6 +33,8 @@ export default function HomeRoute() {
   const [code, setCode] = useState("");
   const [softLight, setSoftLight] = useState(false);
   const [walletTab, setWalletTab] = useState<"swap" | "withdraw" | null>(null);
+  const [gameSheet, setGameSheet] = useState<"spin" | "box" | null>(null);
+  const games = useGamesStatus().data;
 
   const queryClient = useQueryClient();
   const status = useMesobeStatus().data;
@@ -93,8 +96,8 @@ export default function HomeRoute() {
           </section>
 
           <div className="game-grid">
-            <button className="game-card" onClick={() => comingSoon("Spin Wheel")}><IconRefresh className="game-icon green" stroke={1.8} /><strong>Spin Wheel</strong><span>1 free spins</span></button>
-            <button className="game-card lucky" onClick={() => comingSoon("Lucky Box")}><IconGift className="game-icon yellow" stroke={1.8} /><strong>Lucky Box</strong><span>0 free boxes</span></button>
+            <button className="game-card" onClick={() => setGameSheet("spin")}><IconRefresh className="game-icon green" stroke={1.8} /><strong>Spin Wheel</strong><span>{games?.spin.spinsAvailable ?? 0} free spins</span></button>
+            <button className="game-card lucky" onClick={() => setGameSheet("box")}><IconGift className="game-icon yellow" stroke={1.8} /><strong>Lucky Box</strong><span>{games?.box.available ?? 0} free boxes</span></button>
           </div>
 
           <section className="challenge card">
@@ -116,6 +119,8 @@ export default function HomeRoute() {
         <nav className="bottom-nav" aria-label="Main navigation">{navItems.map(({ label, icon: Icon }) => label === "Home" || label === "Tasks" || label === "Earn" || label === "Refer" || label === "Profile" ? <Link key={label} to={label === "Home" ? "/" : label === "Tasks" ? "/tasks" : label === "Earn" ? "/earn" : label === "Refer" ? "/refer" : "/profile"} className={label === "Home" ? "selected" : ""} aria-current={label === "Home" ? "page" : undefined} onClick={() => label === "Home" && window.scrollTo({ top: 0, behavior: "smooth" })}><Icon size={23} stroke={1.8} /><span>{label}</span></Link> : <button key={label} onClick={() => comingSoon(label)}><Icon size={23} stroke={1.8} /><span>{label}</span></button>)}<AdminNavLink /></nav>
       </div>
       <WalletSheet key={walletTab ?? "closed"} open={walletTab !== null} initialTab={walletTab ?? "withdraw"} onClose={() => setWalletTab(null)} />
+      <SpinSheet open={gameSheet === "spin"} onClose={() => setGameSheet(null)} notify={setMessage} />
+      <BoxSheet open={gameSheet === "box"} onClose={() => setGameSheet(null)} notify={setMessage} />
       {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}
     </main>
   );

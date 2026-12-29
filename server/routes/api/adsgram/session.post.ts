@@ -10,7 +10,7 @@ import {
 import { recordRequestIp } from "../../../lib/referrals.js";
 
 const body = z.union([
-  z.object({ adType: z.enum(["reward", "int", "task"]) }),
+  z.object({ adType: z.enum(["reward", "int", "task", "spin"]) }),
   z.object({ cancelSessionId: z.string().uuid() }),
 ]);
 

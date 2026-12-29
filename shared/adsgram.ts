@@ -1,4 +1,4 @@
-export type AdType = "reward" | "int" | "task";
+export type AdType = "reward" | "int" | "task" | "spin";
 
 export interface AdOfferStatus {
   blockId: string;
