@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IconCoin } from "@tabler/icons-react";
 
@@ -10,6 +10,8 @@ const REPORT_REASONS = [
   { value: "fake_channel", label: "Fake channel" },
   { value: "other", label: "Other" },
 ] as const;
+
+const BOT_WAIT_SECONDS = 30;
 
 const CLAIM_MESSAGES: Record<string, string> = {
   not_member: "Join the channel first, then tap I joined.",
@@ -25,7 +27,19 @@ interface Props {
 export function SocialCampaignCard({ campaign, onMessage }: Props) {
   const queryClient = useQueryClient();
   const [reason, setReason] = useState<(typeof REPORT_REASONS)[number]["value"]>("spam");
+  const [openedAt, setOpenedAt] = useState<number | null>(null);
+  const [now, setNow] = useState(Date.now());
   const link = channelLink(campaign);
+
+  useEffect(() => {
+    if (openedAt === null) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [openedAt]);
+
+  const waitLeft =
+    openedAt === null ? BOT_WAIT_SECONDS : Math.max(0, BOT_WAIT_SECONDS - Math.ceil((now - openedAt) / 1000));
+  const botClaimBlocked = campaign.kind === "bot" && waitLeft > 0;
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ["social-campaigns"] });
@@ -70,12 +84,34 @@ export function SocialCampaignCard({ campaign, onMessage }: Props) {
       ) : (
         <div>
           {link && (
-            <a className="task-start" href={link} target="_blank" rel="noopener noreferrer">
-              Join
+            <a
+              className="task-start"
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                if (campaign.kind !== "bot") return;
+                setNow(Date.now());
+                setOpenedAt(Date.now());
+              }}
+            >
+              {campaign.kind === "bot" ? "Open bot" : "Join"}
             </a>
           )}
-          <button className="task-start" disabled={claim.isPending} onClick={() => claim.mutate()}>
-            {claim.isPending ? "Checking…" : "I joined"}
+          <button
+            className="task-start"
+            disabled={claim.isPending || botClaimBlocked}
+            onClick={() => claim.mutate()}
+          >
+            {claim.isPending
+              ? "Checking…"
+              : campaign.kind === "bot"
+                ? openedAt === null
+                  ? "Open the bot first"
+                  : botClaimBlocked
+                    ? `Wait ${waitLeft}s`
+                    : "I started"
+                : "I joined"}
           </button>
         </div>
       )}

@@ -91,7 +91,8 @@ export const socialCampaigns = pgTable(
   {
     id: text("id").primaryKey(),
     ownerTelegramId: text("owner_telegram_id").notNull(),
-    chatId: text("chat_id").notNull(),
+    kind: text("kind").notNull().default("channel"),
+    chatId: text("chat_id"),
     chatTitle: text("chat_title").notNull(),
     chatUsername: text("chat_username"),
     rewardPerJoin: integer("reward_per_join").notNull(),

@@ -71,14 +71,14 @@ export default function HomeRoute() {
     <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🪙</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setSoftLight(!softLight)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, i) => <span key={i} />)}</div>
 
         <div className="content">
           <section className="greeting">
-            <div className="avatar">🍉</div>
+            <div className="avatar">🪙</div>
             <div><p className="muted welcome">Welcome back,</p><h1>{status ? `ID ${status.telegramId}` : "—"} <span>✦</span></h1></div>
             <span className="greeting-sparkle">✳</span>
           </section>
@@ -86,7 +86,7 @@ export default function HomeRoute() {
           <section className="balance-card">
             <div className="balance-head"><span>TOTAL BALANCE</span></div>
             <div className="balance">{balance?.toLocaleString("en-US") ?? "—"}</div>
-            <div className="currency"><span className="mesobe-icon">🍉</span><span>MESOBE</span><span className="dollar">ETB {balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)}</span></div>
+            <div className="currency"><span className="mesobe-icon">🪙</span><span>MESOBE</span><span className="dollar">ETB {balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)}</span></div>
             <p className="exchange-rate">1 MESOBE = {status ? status.rate.etbPerMesobe.toFixed(5) : "—"} ETB</p>
             <div className="quick-actions">
               <button onClick={() => comingSoon("Earn")}><span className="action-icon active"><IconPlayerPlay /></span><span>Earn</span></button>

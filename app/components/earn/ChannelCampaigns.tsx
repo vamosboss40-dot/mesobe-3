@@ -20,6 +20,7 @@ const STATUS_LABELS: Record<CampaignStatus, string> = {
 
 export function ChannelCampaigns({ onMessage }: { onMessage: (text: string) => void }) {
   const queryClient = useQueryClient();
+  const [kind, setKind] = useState<"channel" | "bot">("channel");
   const [chat, setChat] = useState("");
   const [targetJoins, setTargetJoins] = useState(100);
 
@@ -46,9 +47,9 @@ export function ChannelCampaigns({ onMessage }: { onMessage: (text: string) => v
 
   const create = useMutation({
     mutationFn: () =>
-      socialApi<unknown>("campaigns", { chat, targetJoins }),
+      socialApi<unknown>("campaigns", { kind, chat, targetJoins }),
     onSuccess: () => {
-      onMessage("Channel verified. Fund the escrow to activate the task.");
+      onMessage("Task created. Fund the escrow to activate it.");
       setChat("");
       void queryClient.invalidateQueries({ queryKey: ["social-mine"] });
     },
@@ -63,15 +64,26 @@ export function ChannelCampaigns({ onMessage }: { onMessage: (text: string) => v
   return (
     <>
       <section className="task-list">
-        <div className="task-list-heading"><h3>Create a channel task</h3></div>
-        <p>
-          Add the bot as an admin of your channel first. You must also be an
-          admin or creator of it.
-        </p>
+        <div className="task-list-heading"><h3>Create a task</h3></div>
         <form onSubmit={submit} className="task-card" style={{ flexDirection: "column", alignItems: "stretch" }}>
           <label>
-            Channel @username or chat ID
-            <input value={chat} onChange={(event) => setChat(event.target.value)} placeholder="@yourchannel" required />
+            Task type
+            <select value={kind} onChange={(event) => setKind(event.target.value as "channel" | "bot")}>
+              <option value="channel">Join a channel</option>
+              <option value="bot">Start a bot</option>
+            </select>
+          </label>
+          {kind === "channel" ? (
+            <p>
+              Add the bot as an admin of your channel first. You must also be an
+              admin or creator of it.
+            </p>
+          ) : (
+            <p>Users open your bot and press Start. We cannot verify this, so it is self-reported.</p>
+          )}
+          <label>
+            {kind === "channel" ? "Channel @username or chat ID" : "Bot @username"}
+            <input value={chat} onChange={(event) => setChat(event.target.value)} placeholder={kind === "channel" ? "@yourchannel" : "@yourbot"} required />
           </label>
           <p>Reward per join: {CHANNEL_JOIN_REWARD_MESOBE} MESOBE (about 0.5 ETB)</p>
           <label>
@@ -86,7 +98,7 @@ export function ChannelCampaigns({ onMessage }: { onMessage: (text: string) => v
             Need more MESOBE? <Link to="/profile">Top up and swap</Link> first.
           </p>
           <button type="submit" className="task-start" disabled={create.isPending}>
-            {create.isPending ? "Checking channel…" : "Verify channel"}
+            {create.isPending ? "Checking…" : kind === "channel" ? "Verify channel" : "Create bot task"}
           </button>
         </form>
       </section>

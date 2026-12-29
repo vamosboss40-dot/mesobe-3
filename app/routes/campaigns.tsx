@@ -17,7 +17,7 @@ export default function CampaignsRoute() {
     <main className="mesobe-app">
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Channel tasks</span></div>
+          <div className="brand"><span className="brand-fruit">🪙</span><span>Channel tasks</span></div>
         </header>
 
         <div className="content tasks-content">

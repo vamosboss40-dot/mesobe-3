@@ -59,22 +59,22 @@ export default function ProfileRoute() {
     <main className={`mesobe-app ${darkMode ? "" : "mesobe-soft"}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🪙</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setDarkMode(!darkMode)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
 
         <div className="content profile-content">
           <section className="holiday-banner">
-            <span className="holiday-mark" aria-hidden="true">🍉</span>
+            <span className="holiday-mark" aria-hidden="true">🪙</span>
             <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
             <span className="holiday-tree" aria-hidden="true">🎄</span>
           </section>
 
-          <section className="profile-intro"><span className="tasks-eyebrow"><span>🍉</span> YOUR ACCOUNT</span><h2>Profile</h2></section>
+          <section className="profile-intro"><span className="tasks-eyebrow"><span>🪙</span> YOUR ACCOUNT</span><h2>Profile</h2></section>
 
           <section className="profile-account">
-            <span className="account-avatar" aria-hidden="true">🍉</span>
+            <span className="account-avatar" aria-hidden="true">🪙</span>
             <div className="account-identity"><strong>Telegram</strong><span>{status ? `ID ${status.telegramId}` : "—"}</span></div>
             <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)} ETB</span></div>
           </section>
@@ -125,7 +125,7 @@ export default function ProfileRoute() {
             </div>
           </section>
 
-          <footer className="profile-footer"><span>🍉</span> Mesobe Earn v2.0</footer>
+          <footer className="profile-footer"><span>🪙</span> Mesobe Earn v2.0</footer>
         </div>
 
         <nav className="bottom-nav" aria-label="Main navigation">

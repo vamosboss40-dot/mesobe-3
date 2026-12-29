@@ -153,20 +153,20 @@ export default function EarnRoute() {
     <main className={`mesobe-app ${softLight ? "mesobe-soft" : ""}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Mesobe Earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🪙</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setSoftLight(!softLight)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
 
         <div className="content earn-content">
           <section className="holiday-banner">
-            <span className="holiday-mark" aria-hidden="true">🍉</span>
+            <span className="holiday-mark" aria-hidden="true">🪙</span>
             <div className="holiday-copy"><span>MESOBE EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MESOBE.</p></div>
             <span className="holiday-tree" aria-hidden="true">🎄</span>
           </section>
 
           <section className="earn-intro">
-            <span className="tasks-eyebrow"><span>🍉</span> MESOBE EARN V2</span>
+            <span className="tasks-eyebrow"><span>🪙</span> MESOBE EARN V2</span>
             <h2>Watch &amp; Earn</h2>
             <p>Watch ads, continue and collect MESOBE</p>
           </section>
@@ -174,7 +174,7 @@ export default function EarnRoute() {
           <section className="earn-steps" aria-label="How to earn">
             <div><IconPlayerPlay /><span>1. Watch ads</span></div>
             <div><IconCircleCheck /><span>2. Continue</span></div>
-            <div><span className="step-mesobe">🍉</span><span>3. Get MESOBE</span></div>
+            <div><span className="step-mesobe">🪙</span><span>3. Get MESOBE</span></div>
           </section>
 
           {error && <p className="ad-unavailable" role="status">{error.message}</p>}

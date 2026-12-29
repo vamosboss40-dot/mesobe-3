@@ -5,6 +5,7 @@ import { json, requireTelegramUser } from "../../../../lib/mesobe.js";
 import { createCampaign, respond } from "../../../../lib/social.js";
 
 const body = z.object({
+  kind: z.enum(["channel", "bot"]).default("channel"),
   chat: z.string().trim().min(1).max(200),
   targetJoins: z.number().int().min(1).max(10000),
 });

@@ -12,6 +12,7 @@ export type CampaignStatus =
 
 export interface SocialCampaign {
   id: string;
+  kind: "channel" | "bot";
   chatTitle: string;
   chatUsername: string | null;
   rewardPerJoin: number;
@@ -22,6 +23,7 @@ export interface SocialCampaign {
 
 export interface OwnedCampaign {
   id: string;
+  kind: "channel" | "bot";
   chatTitle: string;
   chatUsername: string | null;
   rewardPerJoin: number;

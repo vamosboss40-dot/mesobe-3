@@ -129,9 +129,19 @@ async function statusOrNull(chatId: string, userId: string) {
   }
 }
 
+export function normalizeBotRef(input: string) {
+  const cleaned = input
+    .trim()
+    .replace(/^https?:\/\//, "")
+    .replace(/^t\.me\//, "")
+    .replace(/^@/, "");
+  if (/^[A-Za-z][A-Za-z0-9_]{3,}bot$/i.test(cleaned)) return cleaned;
+  throw new SocialError("Enter a bot username that ends with 'bot'.", 400);
+}
+
 export async function createCampaign(
   owner: string,
-  input: { chat: string; targetJoins: number },
+  input: { kind?: "channel" | "bot"; chat: string; targetJoins: number },
 ) {
   await assertNotBlocked(owner);
   const escrow = CHANNEL_JOIN_REWARD_MESOBE * input.targetJoins;
@@ -146,6 +156,27 @@ export async function createCampaign(
       402,
     );
   }
+  if (input.kind === "bot") {
+    const username = normalizeBotRef(input.chat);
+    const [campaign] = await getDb()
+      .insert(socialCampaigns)
+      .values({
+        id: crypto.randomUUID(),
+        ownerTelegramId: owner,
+        kind: "bot",
+        chatId: null,
+        chatTitle: `@${username}`,
+        chatUsername: username,
+        rewardPerJoin: CHANNEL_JOIN_REWARD_MESOBE,
+        targetJoins: input.targetJoins,
+        feePercent: platformFeePercent(),
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+      })
+      .returning();
+    return campaign!;
+  }
+
   const ref = normalizeChatRef(input.chat);
 
   const chat = await getChat(ref).catch(() => {
@@ -347,6 +378,7 @@ export async function claimRefund(owner: string, id: string) {
 const PUBLIC_CAMPAIGN_FIELDS = {
   id: socialCampaigns.id,
   chatTitle: socialCampaigns.chatTitle,
+  kind: socialCampaigns.kind,
   chatUsername: socialCampaigns.chatUsername,
   rewardPerJoin: socialCampaigns.rewardPerJoin,
   targetJoins: socialCampaigns.targetJoins,
@@ -438,17 +470,19 @@ export async function claimJoinReward(telegramId: string, id: string) {
     );
   if (existing) return { credited: false, reason: "already_claimed" };
 
-  let memberStatus: string;
-  try {
-    memberStatus = await getChatMemberStatus(campaign.chatId, telegramId);
-  } catch {
-    throw new SocialError(
-      "Could not check the channel right now. Try again in a moment.",
-      502,
-    );
-  }
-  if (!JOIN_ROLES.includes(memberStatus)) {
-    return { credited: false, reason: "not_member" };
+  if (campaign.kind === "channel") {
+    let memberStatus: string;
+    try {
+      memberStatus = await getChatMemberStatus(campaign.chatId!, telegramId);
+    } catch {
+      throw new SocialError(
+        "Could not check the channel right now. Try again in a moment.",
+        502,
+      );
+    }
+    if (!JOIN_ROLES.includes(memberStatus)) {
+      return { credited: false, reason: "not_member" };
+    }
   }
 
   const reward = campaign.rewardPerJoin;
