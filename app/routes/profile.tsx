@@ -18,6 +18,9 @@ import {
 
 import { ETB_PER_USDT, mesobeForEtb } from "../../shared/economics";
 import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
+import { WalletSheet } from "@/components/wallet/WalletSheet";
+
+type WalletTab = "topup" | "swap";
 
 export function meta() {
   return [
@@ -26,8 +29,9 @@ export function meta() {
   ];
 }
 
-const walletItems = [
-  { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow" },
+const walletItems: { title: string; detail: string; icon: typeof IconWallet; tone: string; tab?: WalletTab }[] = [
+  { title: "Top up", detail: "Deposit ETB via Telebirr or USDT via BEP20", icon: IconWallet, tone: "green", tab: "topup" },
+  { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow", tab: "swap" },
   { title: "Withdraw ETB", detail: "Min 100 ETB · to Telebirr", icon: IconWallet, tone: "green" },
   { title: "Withdraw USDT", detail: "Min 0.5 USDT · BEP20 address", icon: IconWallet, tone: "green" },
   { title: "Set wallet", detail: "Telebirr for ETB · USDT BEP20 for USDT", icon: IconTicket, tone: "purple" },
@@ -44,6 +48,7 @@ export default function ProfileRoute() {
   const balance = status?.balance;
   const [darkMode, setDarkMode] = useState(true);
   const [message, setMessage] = useState("");
+  const [walletTab, setWalletTab] = useState<WalletTab | null>(null);
   const [swapEtb, setSwapEtb] = useState("100");
   const swapAmount = Number(swapEtb);
   const swapValid = swapEtb.trim() !== "" && Number.isFinite(swapAmount) && swapAmount > 0;
@@ -85,8 +90,8 @@ export default function ProfileRoute() {
           <section className="profile-section">
             <h3 className="profile-section-heading"><span />WALLET</h3>
             <div className="profile-menu">
-              {walletItems.map(({ title, detail, icon: Icon, tone }) => (
-                <button className="profile-row" key={title} onClick={() => setMessage(`${title} is not connected yet.`)}>
+              {walletItems.map(({ title, detail, icon: Icon, tone, tab }) => (
+                <button className="profile-row" key={title} onClick={() => (tab ? setWalletTab(tab) : setMessage(`${title} is not connected yet.`))}>
                   <span className={`profile-row-icon ${tone}`}><Icon size={25} stroke={1.8} /></span>
                   <span className="profile-row-copy"><strong>{title}</strong><span>{detail}</span></span>
                   <span className="profile-chevron">›</span>
@@ -130,6 +135,7 @@ export default function ProfileRoute() {
           <Link to="/profile" className="selected" aria-current="page"><IconUser size={23} stroke={1.8} /><span>Profile</span></Link>
         </nav>
       </div>
+      <WalletSheet key={walletTab ?? "closed"} open={walletTab !== null} initialTab={walletTab ?? "topup"} onClose={() => setWalletTab(null)} />
       {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}
     </main>
   );

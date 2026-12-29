@@ -1,0 +1,337 @@
+import { and, desc, eq, gte, sql } from "drizzle-orm";
+
+import { ETB_PER_AD, MESOBE_PER_AD } from "../../shared/economics.js";
+import { getDb, schema } from "../db.js";
+import { json, requireTelegramUser } from "./mesobe.js";
+
+const { mesobeWallets, rewardEvents, walletDepositRequests } = schema;
+
+type Db = ReturnType<typeof getDb>;
+type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+
+export type Currency = "MESOBE" | "ETB" | "USDT";
+export const ETB_PER_USDT = 200;
+const METHOD_BY_CURRENCY = { ETB: "telebirr", USDT: "usdt_bep20" } as const;
+
+export class WalletError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+export async function respondWallet(run: () => Promise<unknown>) {
+  try {
+    return json(await run());
+  } catch (error) {
+    if (error instanceof WalletError) {
+      return json({ error: error.message }, error.status);
+    }
+    if (isUniqueViolation(error)) {
+      return json({ error: "This reference was already submitted." }, 409);
+    }
+    console.error("[wallet] unexpected error", error);
+    return json({ error: "Something went wrong. Try again." }, 500);
+  }
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const { code, cause } = error as { code?: string; cause?: unknown };
+  return code === "23505" || isUniqueViolation(cause);
+}
+
+export function depositDestinations() {
+  return {
+    telebirr: {
+      account: process.env.APP_TELEBIRR_ACCOUNT?.trim() || null, // config-ok: deploy setting
+      name: process.env.APP_TELEBIRR_NAME?.trim() || null, // config-ok: deploy setting
+    },
+    usdtBep20: {
+      address: process.env.APP_USDT_BEP20_ADDRESS?.trim() || null, // config-ok: deploy setting
+    },
+  };
+}
+
+export function etbCentsFromMesobe(mesobe: number) {
+  return Math.floor((mesobe * ETB_PER_AD * 100) / MESOBE_PER_AD);
+}
+
+export function mesobeFromEtbCents(etbCents: number) {
+  return Math.floor((etbCents * MESOBE_PER_AD) / (ETB_PER_AD * 100));
+}
+
+export function toMinorUnits(currency: Currency, amount: number) {
+  if (currency === "MESOBE") {
+    if (!Number.isSafeInteger(amount)) {
+      throw new WalletError("Enter a whole MESOBE amount.", 400);
+    }
+    return amount;
+  }
+  const cents = Math.round(amount * 100);
+  if (Math.abs(cents - amount * 100) > 1e-6) {
+    throw new WalletError("Use at most two decimal places.", 400);
+  }
+  return cents;
+}
+
+async function ensureWallet(tx: Tx, telegramId: string) {
+  await tx.insert(mesobeWallets).values({ telegramId }).onConflictDoNothing();
+}
+
+async function writeLedger(
+  tx: Tx,
+  entry: {
+    eventKey: string;
+    telegramId: string;
+    adType: string;
+    source: string;
+    currency: Currency;
+    amount: number;
+  },
+) {
+  await tx.insert(rewardEvents).values({
+    id: crypto.randomUUID(),
+    createdAt: Date.now(),
+    ...entry,
+  });
+}
+
+function balanceColumn(currency: Currency) {
+  if (currency === "MESOBE") return mesobeWallets.balance;
+  if (currency === "ETB") return mesobeWallets.etbCents;
+  return mesobeWallets.usdtCents;
+}
+
+export async function getBalances(telegramId: string) {
+  const [wallet] = await getDb()
+    .select()
+    .from(mesobeWallets)
+    .where(eq(mesobeWallets.telegramId, telegramId));
+  return {
+    MESOBE: wallet?.balance ?? 0,
+    ETB: wallet?.etbCents ?? 0,
+    USDT: wallet?.usdtCents ?? 0,
+  };
+}
+
+export async function listOwnDeposits(telegramId: string) {
+  return getDb()
+    .select()
+    .from(walletDepositRequests)
+    .where(eq(walletDepositRequests.telegramId, telegramId))
+    .orderBy(desc(walletDepositRequests.createdAt))
+    .limit(20);
+}
+
+export async function requestDeposit(
+  telegramId: string,
+  input: {
+    currency: "ETB" | "USDT";
+    amount: number;
+    proofRef: string;
+    proofUrl: string | null;
+  },
+) {
+  const amountCents = toMinorUnits(input.currency, input.amount);
+  if (amountCents <= 0) {
+    throw new WalletError("Enter an amount greater than zero.", 400);
+  }
+  const [deposit] = await getDb()
+    .insert(walletDepositRequests)
+    .values({
+      id: crypto.randomUUID(),
+      telegramId,
+      currency: input.currency,
+      method: METHOD_BY_CURRENCY[input.currency],
+      amountCents,
+      status: "pending",
+      proofRef: input.proofRef,
+      proofUrl: input.proofUrl,
+      createdAt: Date.now(),
+    })
+    .returning();
+  return deposit!;
+}
+
+export function adminTelegramIds() {
+  return new Set(
+    (process.env.ADMIN_TELEGRAM_IDS ?? "") // config-ok: deploy setting
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean),
+  );
+}
+
+export function requireAdmin(request: { headers: Headers }): string | Response {
+  const user = requireTelegramUser(request);
+  if (user instanceof Response) return user;
+  if (!adminTelegramIds().has(user)) {
+    return json({ error: "Admins only." }, 403);
+  }
+  return user;
+}
+
+export async function listDepositsByStatus(status: string) {
+  return getDb()
+    .select()
+    .from(walletDepositRequests)
+    .where(eq(walletDepositRequests.status, status))
+    .orderBy(desc(walletDepositRequests.createdAt))
+    .limit(100);
+}
+
+export async function approveDeposit(adminId: string, id: string) {
+  return getDb().transaction(async (tx) => {
+    const [deposit] = await tx
+      .select()
+      .from(walletDepositRequests)
+      .where(eq(walletDepositRequests.id, id))
+      .for("update");
+    if (!deposit) throw new WalletError("Deposit not found.", 404);
+    if (deposit.status !== "pending") {
+      throw new WalletError(`This deposit is already ${deposit.status}.`, 409);
+    }
+
+    const now = Date.now();
+    const [approved] = await tx
+      .update(walletDepositRequests)
+      .set({ status: "approved", reviewedBy: adminId, reviewedAt: now })
+      .where(
+        and(
+          eq(walletDepositRequests.id, id),
+          eq(walletDepositRequests.status, "pending"),
+        ),
+      )
+      .returning();
+
+    await ensureWallet(tx, deposit.telegramId);
+    const currency = deposit.currency as Currency;
+    await tx
+      .update(mesobeWallets)
+      .set({
+        [currency === "ETB" ? "etbCents" : "usdtCents"]: sql`${balanceColumn(currency)} + ${deposit.amountCents}`,
+      })
+      .where(eq(mesobeWallets.telegramId, deposit.telegramId));
+    await writeLedger(tx, {
+      eventKey: `deposit:${id}`,
+      telegramId: deposit.telegramId,
+      adType: "deposit",
+      source: deposit.method,
+      currency,
+      amount: deposit.amountCents,
+    });
+    return approved!;
+  });
+}
+
+export async function rejectDeposit(adminId: string, id: string, note: string) {
+  const [rejected] = await getDb()
+    .update(walletDepositRequests)
+    .set({
+      status: "rejected",
+      adminNote: note,
+      reviewedBy: adminId,
+      reviewedAt: Date.now(),
+    })
+    .where(
+      and(
+        eq(walletDepositRequests.id, id),
+        eq(walletDepositRequests.status, "pending"),
+      ),
+    )
+    .returning();
+  if (!rejected) {
+    throw new WalletError("Only pending deposits can be rejected.", 409);
+  }
+  return rejected;
+}
+
+function valueInEtbCents(currency: Currency, minor: number) {
+  if (currency === "MESOBE") return etbCentsFromMesobe(minor);
+  if (currency === "ETB") return minor;
+  return minor * ETB_PER_USDT;
+}
+
+function fromEtbCents(currency: Currency, etbCents: number) {
+  if (currency === "MESOBE") return mesobeFromEtbCents(etbCents);
+  if (currency === "ETB") return etbCents;
+  return Math.floor(etbCents / ETB_PER_USDT);
+}
+
+export async function swapBalance(
+  telegramId: string,
+  input: { from: Currency; to: Currency; amount: number },
+) {
+  if (input.from === input.to) {
+    throw new WalletError("Choose two different coins to swap.", 400);
+  }
+  const requested = toMinorUnits(input.from, input.amount);
+  if (requested <= 0) {
+    throw new WalletError("Enter an amount greater than zero.", 400);
+  }
+
+  const creditFor = (minor: number) =>
+    fromEtbCents(input.to, valueInEtbCents(input.from, minor));
+  const credit = creditFor(requested);
+  if (credit <= 0) {
+    throw new WalletError("That amount is too small to swap.", 400);
+  }
+  let low = 1;
+  let high = requested;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    if (creditFor(mid) >= credit) high = mid;
+    else low = mid + 1;
+  }
+  const debit = low;
+
+  return getDb().transaction(async (tx) => {
+    await ensureWallet(tx, telegramId);
+    const [wallet] = await tx
+      .update(mesobeWallets)
+      .set({
+        [input.from === "MESOBE" ? "balance" : input.from === "ETB" ? "etbCents" : "usdtCents"]:
+          sql`${balanceColumn(input.from)} - ${debit}`,
+      })
+      .where(
+        and(
+          eq(mesobeWallets.telegramId, telegramId),
+          gte(balanceColumn(input.from), debit),
+        ),
+      )
+      .returning({ telegramId: mesobeWallets.telegramId });
+    if (!wallet) {
+      throw new WalletError(`You do not have enough ${input.from} to swap.`, 402);
+    }
+
+    await tx
+      .update(mesobeWallets)
+      .set({
+        [input.to === "MESOBE" ? "balance" : input.to === "ETB" ? "etbCents" : "usdtCents"]:
+          sql`${balanceColumn(input.to)} + ${credit}`,
+      })
+      .where(eq(mesobeWallets.telegramId, telegramId));
+
+    const swapId = crypto.randomUUID();
+    await writeLedger(tx, {
+      eventKey: `swap:${swapId}:out`,
+      telegramId,
+      adType: "swap",
+      source: `swap_to_${input.to.toLowerCase()}`,
+      currency: input.from,
+      amount: -debit,
+    });
+    await writeLedger(tx, {
+      eventKey: `swap:${swapId}:in`,
+      telegramId,
+      adType: "swap",
+      source: `swap_from_${input.from.toLowerCase()}`,
+      currency: input.to,
+      amount: credit,
+    });
+    return { debit, credit, from: input.from, to: input.to };
+  });
+}

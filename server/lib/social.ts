@@ -2,6 +2,7 @@ import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
 
 import { getDb, schema } from "../db.js";
 import { json } from "./mesobe.js";
+import { takeRateLimit } from "./rate-limit.js";
 import {
   getBotId,
   getChat,
@@ -30,12 +31,11 @@ const REPORT_FLAG_THRESHOLD = 3;
 const VERIFY_LIMIT = 10;
 const VERIFY_WINDOW_MS = 60 * 1000;
 
-const verifyAttempts = new Map<string, number[]>();
-
 export class SocialError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly retryAfterSec?: number,
   ) {
     super(message);
   }
@@ -57,7 +57,13 @@ export async function respond(run: () => Promise<unknown>) {
     return json(await run());
   } catch (error) {
     if (error instanceof SocialError) {
-      return json({ error: error.message }, error.status);
+      return json(
+        { error: error.message },
+        error.status,
+        error.retryAfterSec
+          ? { "retry-after": String(error.retryAfterSec) }
+          : {},
+      );
     }
     console.error("[social] unexpected error", error);
     return json({ error: "Something went wrong. Try again." }, 500);
@@ -98,19 +104,6 @@ async function writeLedger(
   });
 }
 
-function takeVerifySlot(telegramId: string) {
-  const now = Date.now();
-  const recent = (verifyAttempts.get(telegramId) ?? []).filter(
-    (time) => now - time < VERIFY_WINDOW_MS,
-  );
-  if (recent.length >= VERIFY_LIMIT) {
-    verifyAttempts.set(telegramId, recent);
-    throw new SocialError("Too many checks. Wait a minute and try again.", 429);
-  }
-  recent.push(now);
-  verifyAttempts.set(telegramId, recent);
-}
-
 export function normalizeChatRef(input: string) {
   const cleaned = input
     .trim()
@@ -139,6 +132,18 @@ export async function createCampaign(
   input: { chat: string; rewardPerJoin: number; targetJoins: number },
 ) {
   await assertNotBlocked(owner);
+  const escrow = input.rewardPerJoin * input.targetJoins;
+  const needed = escrow + Math.floor((escrow * platformFeePercent()) / 100);
+  const [wallet] = await getDb()
+    .select({ balance: mesobeWallets.balance })
+    .from(mesobeWallets)
+    .where(eq(mesobeWallets.telegramId, owner));
+  if ((wallet?.balance ?? 0) < needed) {
+    throw new SocialError(
+      `You need ${needed} MESOBE to create this task. Top up, then swap to MESOBE.`,
+      402,
+    );
+  }
   const ref = normalizeChatRef(input.chat);
 
   const chat = await getChat(ref).catch(() => {
@@ -228,7 +233,10 @@ export async function fundCampaign(owner: string, id: string) {
       )
       .returning({ balance: mesobeWallets.balance });
     if (!wallet) {
-      throw new SocialError(`You need ${debit} MESOBE to fund this task.`, 402);
+      throw new SocialError(
+        `You need ${debit} MESOBE to fund this task. Top up, then swap to MESOBE.`,
+        402,
+      );
     }
 
     await tx.insert(campaignDeposits).values({
@@ -389,7 +397,18 @@ export async function listOwnedCampaigns(owner: string) {
 
 export async function claimJoinReward(telegramId: string, id: string) {
   await assertNotBlocked(telegramId);
-  takeVerifySlot(telegramId);
+  const slot = await takeRateLimit(
+    `verify:${telegramId}`,
+    VERIFY_LIMIT,
+    VERIFY_WINDOW_MS,
+  );
+  if (!slot.allowed) {
+    throw new SocialError(
+      "Too many checks. Wait a minute and try again.",
+      429,
+      slot.retryAfterSec,
+    );
+  }
 
   const db = getDb();
   const [campaign] = await db

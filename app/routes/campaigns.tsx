@@ -99,6 +99,9 @@ export default function CampaignsRoute() {
                 Escrow {escrow} MESOBE + platform fee {feePercent}% ({fee} MESOBE) =
                 <b> {escrow + fee} MESOBE</b> taken from your wallet when you fund.
               </p>
+              <p>
+                Need more MESOBE? <Link to="/profile">Top up and swap</Link> first.
+              </p>
               <button type="submit" className="task-start" disabled={create.isPending}>
                 {create.isPending ? "Checking channel…" : "Verify channel"}
               </button>

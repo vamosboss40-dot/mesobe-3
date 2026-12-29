@@ -14,6 +14,8 @@ import {
 export const mesobeWallets = pgTable("melon_wallets", {
   telegramId: text("telegram_id").primaryKey(),
   balance: integer("balance").notNull().default(0),
+  etbCents: integer("etb_cents").notNull().default(0),
+  usdtCents: integer("usdt_cents").notNull().default(0),
   nextTaskAvailableAt: bigint("next_task_available_at", { mode: "number" })
     .notNull()
     .default(0),
@@ -27,6 +29,7 @@ export const rewardEvents = pgTable(
     telegramId: text("telegram_id").notNull(),
     adType: text("ad_type").notNull(),
     source: text("source").notNull(),
+    currency: text("currency").notNull().default("MESOBE"),
     amount: integer("amount").notNull(),
     createdAt: bigint("created_at", { mode: "number" }).notNull(),
   },
@@ -150,4 +153,36 @@ export const telegramBlocklist = pgTable("telegram_blocklist", {
   telegramId: text("telegram_id").primaryKey(),
   reason: text("reason").notNull(),
   createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});
+
+export const walletDepositRequests = pgTable(
+  "wallet_deposit_requests",
+  {
+    id: text("id").primaryKey(),
+    telegramId: text("telegram_id").notNull(),
+    currency: text("currency").notNull(),
+    method: text("method").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    status: text("status").notNull().default("pending"),
+    proofRef: text("proof_ref").notNull(),
+    proofUrl: text("proof_url"),
+    adminNote: text("admin_note"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: bigint("reviewed_at", { mode: "number" }),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    index("wallet_deposit_requests_status_idx").on(table.status),
+    index("wallet_deposit_requests_user_idx").on(table.telegramId),
+    uniqueIndex("wallet_deposit_requests_proof_idx").on(
+      table.method,
+      table.proofRef,
+    ),
+  ],
+);
+
+export const rateLimitBuckets = pgTable("rate_limit_buckets", {
+  key: text("key").primaryKey(),
+  windowStart: bigint("window_start", { mode: "number" }).notNull(),
+  count: integer("count").notNull(),
 });
