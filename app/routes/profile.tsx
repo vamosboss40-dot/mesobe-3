@@ -39,9 +39,12 @@ const walletItems: { title: string; detail: string; icon: typeof IconWallet; ton
   { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red", tab: "withdraw" },
 ];
 
+const PAYOUT_PROOFS_CHANNEL = "";
+const COMMUNITY_CHANNEL = "";
+
 const helpItems = [
-  { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green" },
-  { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red" },
+  { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green", username: PAYOUT_PROOFS_CHANNEL },
+  { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red", username: COMMUNITY_CHANNEL },
 ];
 
 export default function ProfileRoute() {
@@ -113,8 +116,15 @@ export default function ProfileRoute() {
           <section className="profile-section help-section">
             <h3 className="profile-section-heading"><span />HELP &amp; LINKS</h3>
             <div className="profile-menu">
-              {helpItems.map(({ title, detail, icon: Icon, tone }) => (
-                <button className="profile-row" key={title} onClick={() => setMessage(`${title} link is not set up yet.`)}>
+              {helpItems.map(({ title, detail, icon: Icon, tone, username }) => (
+                <button
+                  className="profile-row"
+                  key={title}
+                  onClick={() => {
+                    if (username) window.open(`https://t.me/${username}`, "_blank", "noopener");
+                    else setMessage(`${title} link is not set up yet.`);
+                  }}
+                >
                   <span className={`profile-row-icon ${tone}`}><Icon size={25} stroke={1.8} /></span>
                   <span className="profile-row-copy"><strong>{title}</strong><span>{detail}</span></span>
                   <IconExternalLink className="external-link-icon" size={22} />
