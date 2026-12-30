@@ -82,7 +82,7 @@ export function SocialCampaignCard({ campaign, onMessage }: Props) {
       {campaign.claimed ? (
         <button className="task-start" disabled>Done</button>
       ) : (
-        <div>
+        <div className="task-actions">
           {link && (
             <a
               className="task-start"
@@ -115,7 +115,7 @@ export function SocialCampaignCard({ campaign, onMessage }: Props) {
           </button>
         </div>
       )}
-      <div>
+      <div className="task-report">
         <select aria-label="Report reason" value={reason} onChange={(event) => setReason(event.target.value as typeof reason)}>
           {REPORT_REASONS.map((item) => (
             <option key={item.value} value={item.value}>{item.label}</option>

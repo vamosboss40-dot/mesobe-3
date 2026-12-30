@@ -86,9 +86,13 @@ export default function TasksRoute() {
             {category === "Social" && campaignsQuery.isError && (
               <div className="task-empty">Could not load channel tasks. Open this app from Telegram.</div>
             )}
-            {tasks.length ? tasks.map((campaign) => (
-              <SocialCampaignCard key={campaign.id} campaign={campaign} onMessage={setMessage} />
-            )) : (
+            {tasks.length ? (
+              <div className="task-grid">
+                {tasks.map((campaign) => (
+                  <SocialCampaignCard key={campaign.id} campaign={campaign} onMessage={setMessage} />
+                ))}
+              </div>
+            ) : (
               <div className="task-empty">No {category.toLowerCase()} tasks yet</div>
             )}
           </section>
