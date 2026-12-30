@@ -29,6 +29,7 @@ export function useMesobeStatus() {
       receivedAt: Date.now(),
     }),
     retry: false,
+    refetchInterval: 15_000,
   });
 }
 

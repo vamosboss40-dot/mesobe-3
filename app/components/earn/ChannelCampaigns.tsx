@@ -41,6 +41,7 @@ export function ChannelCampaigns({ onMessage }: { onMessage: (text: string) => v
     onSuccess: (_result, variables) => {
       onMessage(successMessage(variables.path));
       void queryClient.invalidateQueries({ queryKey: ["social-mine"] });
+      void queryClient.invalidateQueries({ queryKey: ["social-campaigns"] });
       void queryClient.invalidateQueries({ queryKey: ["mesobe-status"] });
     },
     onError: (error: Error) => onMessage(error.message),

@@ -43,6 +43,7 @@ export default function TasksRoute() {
     queryKey: ["social-campaigns"],
     queryFn: () => socialApi<{ campaigns: SocialCampaign[] }>("campaigns"),
     retry: false,
+    refetchInterval: 15_000,
   });
   const campaigns = campaignsQuery.data?.campaigns ?? [];
   const tasks = category === "Social" ? campaigns : [];

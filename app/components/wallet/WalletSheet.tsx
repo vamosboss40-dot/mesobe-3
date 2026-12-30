@@ -32,6 +32,7 @@ export function WalletSheet({
     queryFn: () => walletApi<WalletInfo>("wallet/deposit-info"),
     enabled: open,
     retry: false,
+    refetchInterval: 15_000,
   });
 
   if (!open) return null;
