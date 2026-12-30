@@ -1,18 +1,18 @@
 import { appPath } from "@agent-native/core/client/api-path";
 import { useQuery } from "@tanstack/react-query";
 
-import { getTelegramInitData } from "@/lib/adsgram";
+import { getTelegramInitData } from "@/lib/telegram";
 
-import type { MelonStatus } from "../../shared/adsgram";
+import type { MesobeStatus } from "../../shared/adsgram";
 
-export async function melonApi<T>(path: string, body?: unknown): Promise<T> {
+export async function mesobeApi<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(appPath(`/api/adsgram/${path}`), {
     method: body ? "POST" : "GET",
     headers: {
-      "x-telegram-init-data": await getTelegramInitData(),
+      "x-telegram-init-data": getTelegramInitData(),
       ...(body ? { "content-type": "application/json" } : {}),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? JSON.stringify(body) : null,
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -21,15 +21,18 @@ export async function melonApi<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-export function useMelonStatus() {
+export function useMesobeStatus() {
   return useQuery({
-    queryKey: ["melon-status"],
+    queryKey: ["mesobe-status"],
     queryFn: async () => ({
-      ...(await melonApi<MelonStatus>("status")),
+      ...(await mesobeApi<MesobeStatus>("status")),
       receivedAt: Date.now(),
     }),
     retry: false,
+    refetchInterval: 15_000,
   });
 }
 
-export const melonToUsdt = (balance: number) => (balance * 0.01) / 2000;
+export function formatEtb(mesobe: number, etbPerMesobe: number) {
+  return (mesobe * etbPerMesobe).toFixed(2);
+}

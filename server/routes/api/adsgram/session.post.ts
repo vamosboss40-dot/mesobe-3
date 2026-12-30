@@ -1,21 +1,23 @@
 import { defineEventHandler } from "h3";
 import { z } from "zod";
 
+import { requireVerifiedUser } from "../../../lib/access.js";
 import {
   cancelSession,
   json,
-  requireTelegramUser,
   startSession,
-} from "../../../lib/melon.js";
+} from "../../../lib/mesobe.js";
+import { recordRequestIp } from "../../../lib/referrals.js";
 
 const body = z.union([
-  z.object({ adType: z.enum(["reward", "int", "task"]) }),
+  z.object({ adType: z.enum(["reward", "int", "task", "spin"]) }),
   z.object({ cancelSessionId: z.string().uuid() }),
 ]);
 
 export default defineEventHandler(async (event) => {
-  const user = requireTelegramUser(event.req);
+  const user = await requireVerifiedUser(event.req);
   if (user instanceof Response) return user;
+  await recordRequestIp(user, event);
 
   const parsed = body.safeParse(await event.req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Invalid request." }, 400);

@@ -1,4 +1,4 @@
-export type AdType = "reward" | "int" | "task";
+export type AdType = "reward" | "int" | "task" | "spin";
 
 export interface AdOfferStatus {
   blockId: string;
@@ -8,11 +8,15 @@ export interface AdOfferStatus {
   resetsAt: number | null;
 }
 
-export interface MelonStatus {
+export interface MesobeStatus {
+  telegramId: string;
   balance: number;
+  totalWatched: number;
   debug: boolean;
   serverNow: number;
   nextTaskAvailableAt: number;
   offers: Record<AdType, AdOfferStatus>;
+  rate: { etbPerMesobe: number };
+  channels: { community: string | null; payoutProofs: string | null };
   sessionStatus: string | null;
 }

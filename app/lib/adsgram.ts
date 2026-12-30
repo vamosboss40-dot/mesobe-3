@@ -1,5 +1,4 @@
 const ADSGRAM_SDK = "https://sad.adsgram.ai/js/sad.min.js";
-const TELEGRAM_SDK = "https://telegram.org/js/telegram-web-app.js";
 
 declare global {
   interface Window {
@@ -8,7 +7,6 @@ declare global {
         show(): Promise<unknown>;
       };
     };
-    Telegram?: { WebApp?: { initData: string; ready(): void } };
   }
 }
 
@@ -34,12 +32,6 @@ function loadScript(src: string) {
 }
 
 export const loadAdsgram = () => loadScript(ADSGRAM_SDK);
-
-export async function getTelegramInitData() {
-  if (!window.Telegram?.WebApp) await loadScript(TELEGRAM_SDK);
-  window.Telegram?.WebApp?.ready();
-  return window.Telegram?.WebApp?.initData ?? "";
-}
 
 const controllers = new Map<
   string,

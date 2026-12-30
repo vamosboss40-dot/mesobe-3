@@ -6,7 +6,7 @@ import { getThemeInitScript } from "@agent-native/core/client/theme";
 import { useDbSync } from "@agent-native/core/client/use-db-sync";
 import { AppProviders } from "@agent-native/toolkit/app/providers";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Links,
   Meta,
@@ -17,12 +17,14 @@ import {
 } from "react-router";
 import type { LinksFunction } from "react-router";
 
+import { JoinGate } from "@/components/access/JoinGate";
 import { Layout as AppLayout } from "@/components/layout/Layout";
 import { AppToolkitProvider } from "@/components/ui/toolkit-provider";
 import { useNavigationState } from "@/hooks/use-navigation-state";
 import { i18nCatalog } from "@/i18n";
 import { APP_NAME, APP_TITLE } from "@/lib/app-config";
 import { TAB_ID } from "@/lib/tab-id";
+import { initTelegramMiniApp, TELEGRAM_SDK } from "@/lib/telegram";
 
 import stylesheet from "./global.css?url";
 import tokensStylesheet from "./tokens/tokens.css?url";
@@ -64,6 +66,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="apple-mobile-web-app-title" content={APP_TITLE} />
         <link rel="icon" type="image/svg+xml" href={appPath("/favicon.svg")} />
         <link rel="apple-touch-icon" href={appPath("/icon-180.svg")} />
+        {/* Must run before routing drops the launch data from the URL. */}
+        <script src={TELEGRAM_SDK} />
         <Meta />
         <Links />
       </head>
@@ -87,20 +91,23 @@ function DbSyncSetup() {
 }
 
 // Keep in sync with workspaceAppPublicPaths in server/plugins/auth.ts.
-const PUBLIC_PATHS = ["/", "/tasks", "/earn", "/refer", "/profile"];
+const PUBLIC_PATHS = ["/", "/tasks", "/earn", "/refer", "/profile", "/admin", "/admin/deposits", "/admin/withdrawals", "/admin/redeem-codes"];
 
 export default function Root() {
   const isPublicPath = PUBLIC_PATHS.includes(useLocation().pathname);
   const [queryClient] = useState(() => createAgentNativeQueryClient());
+  useEffect(initTelegramMiniApp, []);
   return (
     <AppToolkitProvider>
       <AppProviders queryClient={queryClient} i18n={{ catalog: i18nCatalog }}
         isPublicPath={isPublicPath}
       >
         {!isPublicPath && <DbSyncSetup />}
-        <AppLayout>
-          <Outlet />
-        </AppLayout>
+        <JoinGate>
+          <AppLayout>
+            <Outlet />
+          </AppLayout>
+        </JoinGate>
       </AppProviders>
     </AppToolkitProvider>
   );

@@ -7,17 +7,35 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   text,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 
-export const melonWallets = pgTable("melon_wallets", {
+export const mesobeWallets = pgTable("melon_wallets", {
   telegramId: text("telegram_id").primaryKey(),
   balance: integer("balance").notNull().default(0),
+  etbCents: integer("etb_cents").notNull().default(0),
+  usdtCents: integer("usdt_cents").notNull().default(0),
   nextTaskAvailableAt: bigint("next_task_available_at", { mode: "number" })
     .notNull()
     .default(0),
 });
+
+export const rewardEvents = pgTable(
+  "reward_events",
+  {
+    id: text("id").primaryKey(),
+    eventKey: text("event_key").notNull().unique(),
+    telegramId: text("telegram_id").notNull(),
+    adType: text("ad_type").notNull(),
+    source: text("source").notNull(),
+    currency: text("currency").notNull().default("MESOBE"),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [index("reward_events_user_idx").on(table.telegramId)],
+);
 
 export const adViews = pgTable(
   "ad_views",
@@ -42,3 +60,239 @@ export const adViews = pgTable(
       .where(sql`status = 'pending'`),
   ],
 );
+
+export const referrals = pgTable(
+  "referrals",
+  {
+    inviteeTelegramId: text("invitee_telegram_id").primaryKey(),
+    referrerTelegramId: text("referrer_telegram_id").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    qualifiedAt: bigint("qualified_at", { mode: "number" }),
+    blockedReason: text("blocked_reason"),
+  },
+  (table) => [index("referrals_referrer_idx").on(table.referrerTelegramId)],
+);
+
+export const clientIps = pgTable(
+  "client_ips",
+  {
+    telegramId: text("telegram_id").notNull(),
+    ip: text("ip").notNull(),
+    lastSeenAt: bigint("last_seen_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.telegramId, table.ip] }),
+    index("client_ips_ip_idx").on(table.ip),
+  ],
+);
+
+export const socialCampaigns = pgTable(
+  "social_campaigns",
+  {
+    id: text("id").primaryKey(),
+    ownerTelegramId: text("owner_telegram_id").notNull(),
+    kind: text("kind").notNull().default("channel"),
+    chatId: text("chat_id"),
+    chatTitle: text("chat_title").notNull(),
+    chatUsername: text("chat_username"),
+    rewardPerJoin: integer("reward_per_join").notNull(),
+    targetJoins: integer("target_joins").notNull(),
+    completedCount: integer("completed_count").notNull().default(0),
+    feePercent: integer("fee_percent").notNull(),
+    feeAmount: integer("fee_amount").notNull().default(0),
+    escrowTotal: integer("escrow_total").notNull().default(0),
+    escrowRemaining: integer("escrow_remaining").notNull().default(0),
+    status: text("status").notNull().default("draft"),
+    reportCount: integer("report_count").notNull().default(0),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    index("social_campaigns_status_idx").on(table.status),
+    index("social_campaigns_owner_idx").on(table.ownerTelegramId),
+  ],
+);
+
+export const campaignDeposits = pgTable(
+  "campaign_deposits",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    amount: integer("amount").notNull(),
+    feeAmount: integer("fee_amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("campaign_deposits_campaign_idx").on(table.campaignId),
+  ],
+);
+
+export const socialTaskClaims = pgTable(
+  "social_task_claims",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("social_task_claims_campaign_user_idx").on(
+      table.campaignId,
+      table.telegramId,
+    ),
+  ],
+);
+
+export const campaignRefunds = pgTable(
+  "campaign_refunds",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("campaign_refunds_campaign_idx").on(table.campaignId),
+  ],
+);
+
+export const campaignReports = pgTable(
+  "campaign_reports",
+  {
+    id: text("id").primaryKey(),
+    campaignId: text("campaign_id").notNull(),
+    reporterTelegramId: text("reporter_telegram_id").notNull(),
+    reason: text("reason").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("campaign_reports_campaign_reporter_idx").on(
+      table.campaignId,
+      table.reporterTelegramId,
+    ),
+  ],
+);
+
+export const telegramBlocklist = pgTable("telegram_blocklist", {
+  telegramId: text("telegram_id").primaryKey(),
+  reason: text("reason").notNull(),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});
+
+export const walletDepositRequests = pgTable(
+  "wallet_deposit_requests",
+  {
+    id: text("id").primaryKey(),
+    telegramId: text("telegram_id").notNull(),
+    currency: text("currency").notNull(),
+    method: text("method").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    status: text("status").notNull().default("pending"),
+    proofRef: text("proof_ref").notNull(),
+    proofUrl: text("proof_url"),
+    adminNote: text("admin_note"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: bigint("reviewed_at", { mode: "number" }),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    index("wallet_deposit_requests_status_idx").on(table.status),
+    index("wallet_deposit_requests_user_idx").on(table.telegramId),
+    uniqueIndex("wallet_deposit_requests_proof_idx").on(
+      table.method,
+      table.proofRef,
+    ),
+  ],
+);
+
+export const walletWithdrawalRequests = pgTable(
+  "wallet_withdrawal_requests",
+  {
+    id: text("id").primaryKey(),
+    telegramId: text("telegram_id").notNull(),
+    currency: text("currency").notNull(),
+    method: text("method").notNull(),
+    amountCents: integer("amount_cents").notNull(),
+    destination: text("destination").notNull(),
+    status: text("status").notNull().default("pending"),
+    adminNote: text("admin_note"),
+    reviewedBy: text("reviewed_by"),
+    reviewedAt: bigint("reviewed_at", { mode: "number" }),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [
+    index("wallet_withdrawal_requests_status_idx").on(table.status),
+    index("wallet_withdrawal_requests_user_idx").on(table.telegramId),
+  ],
+);
+
+export const walletPayoutAddresses = pgTable("wallet_payout_addresses", {
+  telegramId: text("telegram_id").primaryKey(),
+  telebirrPhone: text("telebirr_phone"),
+  usdtBep20Address: text("usdt_bep20_address"),
+  updatedAt: bigint("updated_at", { mode: "number" }).notNull(),
+});
+
+export const redeemCodes = pgTable("redeem_codes", {
+  code: text("code").primaryKey(),
+  amountMesobe: integer("amount_mesobe").notNull(),
+  maxRedemptions: integer("max_redemptions").notNull(),
+  redeemedCount: integer("redeemed_count").notNull().default(0),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+});
+
+export const redeemCodeClaims = pgTable(
+  "redeem_code_claims",
+  {
+    code: text("code").notNull(),
+    telegramId: text("telegram_id").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.code, table.telegramId] })],
+);
+
+export const dailyBonusClaims = pgTable(
+  "daily_bonus_claims",
+  {
+    telegramId: text("telegram_id").notNull(),
+    day: text("day").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.telegramId, table.day] })],
+);
+
+export const spinDays = pgTable(
+  "spin_days",
+  {
+    telegramId: text("telegram_id").notNull(),
+    day: text("day").notNull(),
+    spinsUsed: integer("spins_used").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.telegramId, table.day] })],
+);
+
+export const luckyBoxOpens = pgTable(
+  "lucky_box_opens",
+  {
+    telegramId: text("telegram_id").notNull(),
+    boxNumber: integer("box_number").notNull(),
+    amount: integer("amount").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.telegramId, table.boxNumber] })],
+);
+
+export const rateLimitBuckets = pgTable("rate_limit_buckets", {
+  key: text("key").primaryKey(),
+  windowStart: bigint("window_start", { mode: "number" }).notNull(),
+  count: integer("count").notNull(),
+});
+
+export const accessGates = pgTable("access_gates", {
+  telegramId: text("telegram_id").primaryKey(),
+  createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  verifiedAt: bigint("verified_at", { mode: "number" }),
+});

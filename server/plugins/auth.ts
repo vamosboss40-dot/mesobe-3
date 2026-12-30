@@ -5,7 +5,15 @@ import { createAuthPlugin } from "@agent-native/core/server";
 // blank app defines its own brand on the login page when it needs one by setting loginHtml in this config.
 export default createAuthPlugin({
   rootAuth: false, // auth is not serverd on / by default
-  // Mini App users have no email login; /api/adsgram verifies Telegram itself.
-  publicPaths: ["/api/adsgram"],
-  workspaceAppPublicPaths: ["/", "/tasks", "/earn", "/refer", "/profile"],
+  // Mini App users have no email login; these routes verify Telegram or the webhook secret themselves.
+  publicPaths: [
+    "/api/adsgram",
+    "/api/telegram/webhook",
+    "/api/wallet",
+    "/api/referrals",
+    "/api/games",
+    "/api/social",
+    "/api/admin",
+  ],
+  workspaceAppPublicPaths: ["/", "/tasks", "/earn", "/refer", "/profile", "/admin", "/admin/deposits", "/admin/withdrawals", "/admin/redeem-codes"],
 });

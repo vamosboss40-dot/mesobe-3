@@ -66,7 +66,7 @@ export function AdsgramTaskCard(props: Props) {
         <div><h3>Adsgram Task</h3><p>No limit · 2-minute break after each reward</p></div>
         <span className="task-reward"><IconCoin size={17} /> +{reward}</span>
       </div>
-      <div className="ad-task-steps">1. Watch ads&nbsp; → &nbsp;2. Continue&nbsp; → &nbsp;3. +{reward} MELON</div>
+      <div className="ad-task-steps">1. Watch ads&nbsp; → &nbsp;2. Continue&nbsp; → &nbsp;3. +{reward} MESOBE</div>
 
       {showTask ? (
         createElement(
@@ -75,10 +75,10 @@ export function AdsgramTaskCard(props: Props) {
             key: attempt,
             ref: taskRef,
             class: "adsgram-task",
-            "data-block-id": blockId,
+            "data-block-id": blockId.startsWith("task-") ? blockId : `task-${blockId}`,
             "data-debug": String(debug),
           },
-          <span slot="reward">+{reward} MELON</span>,
+          <span slot="reward">+{reward} MESOBE</span>,
           <div slot="button" className="watch-button adsgram-task-button">Watch ads</div>,
           <div slot="claim" className="watch-button adsgram-task-button">Claim</div>,
           <div slot="done" className="watch-button adsgram-task-button">Done</div>,
@@ -86,7 +86,7 @@ export function AdsgramTaskCard(props: Props) {
       ) : (
         <div className="ad-preview">
           <div className="ad-placeholder" />
-          <div className="ad-preview-copy"><span>+{reward} MELON · Watch ads, then Continue</span></div>
+          <div className="ad-preview-copy"><span>+{reward} MESOBE · Watch ads, then Continue</span></div>
           <button className="watch-button" disabled>{cooldownLabel ?? "Watch ads"}</button>
         </div>
       )}

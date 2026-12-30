@@ -16,61 +16,80 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { melonToUsdt, useMelonStatus } from "@/lib/melon";
+import { ETB_PER_USDT, mesobeForEtb } from "../../shared/economics";
+import { formatEtb, useMesobeStatus } from "@/lib/mesobe";
+import { WalletSheet } from "@/components/wallet/WalletSheet";
+import { AdminNavLink } from "@/components/AdminNavLink";
+
+type WalletTab = "topup" | "swap" | "withdraw" | "payout";
 
 export function meta() {
   return [
-    { title: "Profile · Melon Earn V2" },
-    { name: "description", content: "Your Melon Earn account and wallet" },
+    { title: "Profile · Mesobe Earn V2" },
+    { name: "description", content: "Your Mesobe Earn account and wallet" },
   ];
 }
 
-const walletItems = [
-  { title: "Withdraw", detail: "Min 0.03 USDT · BEP20", icon: IconWallet, tone: "green" },
-  { title: "Convert MELON", detail: "Min 2,000 MELON → USDT", icon: IconArrowsExchange, tone: "yellow" },
-  { title: "Set wallet", detail: "USDT BEP20 address", icon: IconTicket, tone: "purple" },
-  { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red" },
-];
-
-const helpItems = [
-  { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green" },
-  { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red" },
+const walletItems: { title: string; detail: string; icon: typeof IconWallet; tone: string; tab?: WalletTab }[] = [
+  { title: "Top up", detail: "Deposit ETB via Telebirr or USDT via BEP20", icon: IconWallet, tone: "green", tab: "topup" },
+  { title: "Swap", detail: "MESOBE, ETB & USDT — swap between all three", icon: IconArrowsExchange, tone: "yellow", tab: "swap" },
+  { title: "Withdraw ETB", detail: "Min 100 ETB · to Telebirr", icon: IconWallet, tone: "green", tab: "withdraw" },
+  { title: "Withdraw USDT", detail: "Min 0.5 USDT · BEP20 address", icon: IconWallet, tone: "green", tab: "withdraw" },
+  { title: "Set wallet", detail: "Telebirr for ETB · USDT BEP20 for USDT", icon: IconTicket, tone: "purple", tab: "payout" },
+  { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red", tab: "withdraw" },
 ];
 
 export default function ProfileRoute() {
-  const balance = useMelonStatus().data?.balance;
+  const status = useMesobeStatus().data;
+  const balance = status?.balance;
+  const helpItems = [
+    { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green", username: status?.channels.payoutProofs ?? null },
+    { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red", username: status?.channels.community ?? null },
+  ];
   const [darkMode, setDarkMode] = useState(true);
   const [message, setMessage] = useState("");
+  const [walletTab, setWalletTab] = useState<WalletTab | null>(null);
+  const [swapEtb, setSwapEtb] = useState("100");
+  const swapAmount = Number(swapEtb);
+  const swapValid = swapEtb.trim() !== "" && Number.isFinite(swapAmount) && swapAmount > 0;
+  const swapPreview = swapValid && status ? mesobeForEtb(swapAmount).toLocaleString("en-US") : "—";
 
   return (
-    <main className={`melon-app ${darkMode ? "" : "melon-soft"}`}>
+    <main className={`mesobe-app ${darkMode ? "" : "mesobe-soft"}`}>
       <div className="app-shell">
         <header className="top-bar">
-          <div className="brand"><span className="brand-fruit">🍉</span><span>Melon earn <b>V2</b></span></div>
+          <div className="brand"><span className="brand-fruit">🪙</span><span>Mesobe Earn <b>V2</b></span></div>
           <div className="header-right"><span className="header-label">YOUR REWARDS SPACE</span><button className="moon-toggle" aria-label="Toggle background glow" onClick={() => setDarkMode(!darkMode)}><IconMoon size={21} /></button></div>
         </header>
         <div className="lights" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <span key={index} />)}</div>
 
         <div className="content profile-content">
-          <section className="holiday-banner">
-            <span className="holiday-mark" aria-hidden="true">🍉</span>
-            <div className="holiday-copy"><span>MELON EARN · CHRISTMAS EDITION</span><h1>Merry Christmas!</h1><p>A little joy. A little magic. Lots of MELON.</p></div>
-            <span className="holiday-tree" aria-hidden="true">🎄</span>
+          <section className="holiday-banner holiday-banner-art">
+            <img src="https://cdn.builder.io/api/v1/image/assets%2F55c473771fe24e9f80b5e8c6ef532dd5%2F7c83d36822364dbaa3f6ded1d8a744d5?format=webp&width=800&height=1200" alt="Mesobe Earn: Watch Ads and Earn Rewards" />
           </section>
 
-          <section className="profile-intro"><span className="tasks-eyebrow"><span>🍉</span> YOUR ACCOUNT</span><h2>Profile</h2></section>
+          <section className="profile-intro"><span className="tasks-eyebrow"><span>🪙</span> YOUR ACCOUNT</span><h2>Profile</h2></section>
 
           <section className="profile-account">
-            <span className="account-avatar" aria-hidden="true">🍉</span>
-            <div className="account-identity"><strong>BGI $LEVY</strong><span>ID 8228419622</span></div>
-            <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined ? "—" : melonToUsdt(balance).toFixed(5)} USDT</span></div>
+            <span className="account-avatar" aria-hidden="true">🪙</span>
+            <div className="account-identity"><strong>Telegram</strong><span>{status ? `ID ${status.telegramId}` : "—"}</span></div>
+            <div className="account-balance"><strong>{balance?.toLocaleString("en-US") ?? "—"}</strong><span>{balance === undefined || !status ? "—" : formatEtb(balance, status.rate.etbPerMesobe)} ETB</span></div>
+          </section>
+
+          <section className="profile-section">
+            <h3 className="profile-section-heading"><span />SWAP PREVIEW</h3>
+            <div className="card">
+              <label>ETB<input type="number" min="0" step="1" value={swapEtb} onChange={(event) => setSwapEtb(event.target.value)} /></label>
+              <p>≈ {swapPreview} MESOBE</p>
+              <p>≈ {swapValid ? (swapAmount / ETB_PER_USDT).toFixed(2) : "—"} USDT</p>
+            </div>
           </section>
 
           <section className="profile-section">
             <h3 className="profile-section-heading"><span />WALLET</h3>
             <div className="profile-menu">
-              {walletItems.map(({ title, detail, icon: Icon, tone }) => (
-                <button className="profile-row" key={title} onClick={() => setMessage(`${title} is not connected yet.`)}>
+              {walletItems.map(({ title, detail, icon: Icon, tone, tab }) => (
+                <button className="profile-row" key={title} onClick={() => (tab ? setWalletTab(tab) : setMessage(`${title} is not connected yet.`))}>
                   <span className={`profile-row-icon ${tone}`}><Icon size={25} stroke={1.8} /></span>
                   <span className="profile-row-copy"><strong>{title}</strong><span>{detail}</span></span>
                   <span className="profile-chevron">›</span>
@@ -93,8 +112,15 @@ export default function ProfileRoute() {
           <section className="profile-section help-section">
             <h3 className="profile-section-heading"><span />HELP &amp; LINKS</h3>
             <div className="profile-menu">
-              {helpItems.map(({ title, detail, icon: Icon, tone }) => (
-                <button className="profile-row" key={title} onClick={() => setMessage(`${title} link is not set up yet.`)}>
+              {helpItems.map(({ title, detail, icon: Icon, tone, username }) => (
+                <button
+                  className="profile-row"
+                  key={title}
+                  onClick={() => {
+                    if (username) window.open(`https://t.me/${username}`, "_blank", "noopener");
+                    else setMessage(`${title} link is not set up yet.`);
+                  }}
+                >
                   <span className={`profile-row-icon ${tone}`}><Icon size={25} stroke={1.8} /></span>
                   <span className="profile-row-copy"><strong>{title}</strong><span>{detail}</span></span>
                   <IconExternalLink className="external-link-icon" size={22} />
@@ -103,7 +129,7 @@ export default function ProfileRoute() {
             </div>
           </section>
 
-          <footer className="profile-footer"><span>🍉</span> Melon Earn v2.0</footer>
+          <footer className="profile-footer"><span>🪙</span> Mesobe Earn v2.0</footer>
         </div>
 
         <nav className="bottom-nav" aria-label="Main navigation">
@@ -112,8 +138,10 @@ export default function ProfileRoute() {
           <Link to="/earn"><IconPlayerPlay size={23} stroke={1.8} /><span>Earn</span></Link>
           <Link to="/refer"><IconUsers size={23} stroke={1.8} /><span>Refer</span></Link>
           <Link to="/profile" className="selected" aria-current="page"><IconUser size={23} stroke={1.8} /><span>Profile</span></Link>
+          <AdminNavLink />
         </nav>
       </div>
+      <WalletSheet key={walletTab ?? "closed"} open={walletTab !== null} initialTab={walletTab ?? "topup"} onClose={() => setWalletTab(null)} />
       {message && <div className="toast" role="status"><IconCheck size={18} /><span>{message}</span><button aria-label="Dismiss message" onClick={() => setMessage("")}><IconX size={17} /></button></div>}
     </main>
   );
