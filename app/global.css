@@ -282,6 +282,7 @@
 .mesobe-app { min-height: 100vh; background: #030e06; color: #f3f8ed; }
 .mesobe-app .app-shell { display: block; width: 100%; max-width: 560px; min-height: 100vh; margin: 0 auto; position: relative; color: #f3f8ed; background: radial-gradient(ellipse at 86% 8%, #123d0b 0, transparent 27%), radial-gradient(ellipse at 3% 42%, #0b2b10 0, transparent 26%), #031007; box-shadow: 0 0 100px #102e0e55; }
 .mesobe-soft .app-shell { background-color: #0c1c0d; }
+.mesobe-app h1, .mesobe-app h2, .mesobe-app h3, .mesobe-app h4 { color: #f3f8ed; }
 .top-bar { height: 75px; padding: 0 23px; display: flex; align-items: center; justify-content: space-between; background: #07150b; }
 .brand { display: flex; align-items: center; gap: 9px; font-family: Georgia, serif; font-weight: 800; font-size: 23px; letter-spacing: -.7px; }
 .brand b { color: #b6ee52; font-size: 13px; font-family: "Inter Variable", sans-serif; letter-spacing: .03em; vertical-align: middle; }
