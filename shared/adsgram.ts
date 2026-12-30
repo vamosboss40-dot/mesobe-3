@@ -17,5 +17,6 @@ export interface MesobeStatus {
   nextTaskAvailableAt: number;
   offers: Record<AdType, AdOfferStatus>;
   rate: { etbPerMesobe: number };
+  channels: { community: string | null; payoutProofs: string | null };
   sessionStatus: string | null;
 }

@@ -39,17 +39,13 @@ const walletItems: { title: string; detail: string; icon: typeof IconWallet; ton
   { title: "History", detail: "All your withdrawals", icon: IconHistory, tone: "red", tab: "withdraw" },
 ];
 
-const PAYOUT_PROOFS_CHANNEL = "";
-const COMMUNITY_CHANNEL = "";
-
-const helpItems = [
-  { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green", username: PAYOUT_PROOFS_CHANNEL },
-  { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red", username: COMMUNITY_CHANNEL },
-];
-
 export default function ProfileRoute() {
   const status = useMesobeStatus().data;
   const balance = status?.balance;
+  const helpItems = [
+    { title: "Payout proofs", detail: "See every payout we send", icon: IconCheck, tone: "green", username: status?.channels.payoutProofs ?? null },
+    { title: "Community", detail: "News & announcements", icon: IconUsers, tone: "red", username: status?.channels.community ?? null },
+  ];
   const [darkMode, setDarkMode] = useState(true);
   const [message, setMessage] = useState("");
   const [walletTab, setWalletTab] = useState<WalletTab | null>(null);

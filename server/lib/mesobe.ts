@@ -42,6 +42,18 @@ export function adsgramConfig() {
   };
 }
 
+function channelUsername(value: string | undefined) {
+  const username = value?.trim().replace(/^https?:\/\/t\.me\//, "").replace(/^@/, "");
+  return username || null;
+}
+
+export function channelLinks() {
+  return {
+    community: channelUsername(process.env.COMMUNITY_CHANNEL_USERNAME), // config-ok: deploy setting
+    payoutProofs: channelUsername(process.env.PAYOUT_PROOFS_CHANNEL_USERNAME), // config-ok: deploy setting
+  };
+}
+
 export function json(
   body: unknown,
   status = 200,
@@ -188,6 +200,7 @@ export async function getStatus(
     nextTaskAvailableAt: wallet.nextTaskAvailableAt,
     offers,
     rate: { etbPerMesobe: ETB_PER_MESOBE },
+    channels: channelLinks(),
     sessionStatus,
   };
 }
