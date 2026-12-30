@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { json} from "../../../lib/mesobe.js";
 import { requireVerifiedUser } from "../../../lib/access.js";
+import { formatMoney, notifyAdmins } from "../../../lib/notifications.js";
 import { requestWithdrawal, respondWallet } from "../../../lib/wallet.js";
 
 const body = z.object({
@@ -20,7 +21,18 @@ export default defineEventHandler(async (event) => {
     return json({ error: "Enter a valid amount, currency, and destination." }, 400);
   }
 
-  return respondWallet(async () => ({
-    withdrawal: await requestWithdrawal(user, parsed.data),
-  }));
+  return respondWallet(async () => {
+    const withdrawal = await requestWithdrawal(user, parsed.data);
+    notifyAdmins(
+      [
+        "💸 አዲስ የማውጣት ጥያቄ",
+        `${formatMoney(withdrawal.amountCents, withdrawal.currency)} · ${withdrawal.method}`,
+        `User: ${withdrawal.telegramId}`,
+        `To: ${withdrawal.destination}`,
+        "ለመክፈል ወይም ለመመለስ ይክፈቱ 👇",
+      ].join("\n"),
+      "/admin/withdrawals",
+    );
+    return { withdrawal };
+  });
 });

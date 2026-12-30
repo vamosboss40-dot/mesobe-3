@@ -59,3 +59,43 @@ export async function getBotProfile() {
 export async function getBotId() {
   return (await getBotProfile()).id;
 }
+
+export type BotMessage = {
+  text: string;
+  photo?: string | null;
+  path?: string;
+};
+
+export function miniAppUrl() {
+  return process.env.TELEGRAM_MINI_APP_URL || process.env.RENDER_EXTERNAL_URL; // config-ok: deploy URL
+}
+
+export function sendBotMessage(chatId: string, message: BotMessage) {
+  const appUrl = miniAppUrl();
+  const replyMarkup = appUrl
+    ? {
+        inline_keyboard: [
+          [
+            {
+              text: "Open Mesobe Earn",
+              web_app: { url: message.path ? new URL(message.path, appUrl).href : appUrl },
+            },
+          ],
+        ],
+      }
+    : undefined;
+
+  if (message.photo) {
+    return callBot("sendPhoto", {
+      chat_id: chatId,
+      photo: message.photo,
+      caption: message.text,
+      reply_markup: replyMarkup,
+    });
+  }
+  return callBot("sendMessage", {
+    chat_id: chatId,
+    text: message.text,
+    reply_markup: replyMarkup,
+  });
+}

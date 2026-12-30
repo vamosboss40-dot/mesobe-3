@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { json} from "../../../lib/mesobe.js";
 import { requireVerifiedUser } from "../../../lib/access.js";
+import { formatMoney, notifyAdmins } from "../../../lib/notifications.js";
 import { requestDeposit, respondWallet } from "../../../lib/wallet.js";
 
 const body = z.object({
@@ -28,12 +29,23 @@ export default defineEventHandler(async (event) => {
     return json({ error: "Enter a valid amount, currency, and reference." }, 400);
   }
 
-  return respondWallet(async () => ({
-    deposit: await requestDeposit(user, {
+  return respondWallet(async () => {
+    const deposit = await requestDeposit(user, {
       currency: parsed.data.currency,
       amount: parsed.data.amount,
       proofRef: parsed.data.reference,
       proofUrl: parsed.data.proofUrl,
-    }),
-  }));
+    });
+    notifyAdmins(
+      [
+        "🔔 አዲስ ዲፖዚት ጥያቄ",
+        `${formatMoney(deposit.amountCents, deposit.currency)} · ${deposit.method}`,
+        `User: ${deposit.telegramId}`,
+        `Ref: ${deposit.proofRef}`,
+        "ለመገምገም ይክፈቱ 👇",
+      ].join("\n"),
+      "/admin/deposits",
+    );
+    return { deposit };
+  });
 });

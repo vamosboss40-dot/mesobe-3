@@ -2,6 +2,7 @@ import { defineEventHandler, getRouterParam } from "h3";
 import { z } from "zod";
 
 import { json } from "../../../../../lib/mesobe.js";
+import { notifyUser } from "../../../../../lib/notifications.js";
 import {
   rejectDeposit,
   requireAdmin,
@@ -20,7 +21,12 @@ export default defineEventHandler(async (event) => {
   const parsed = body.safeParse(await event.req.json().catch(() => null));
   if (!parsed.success) return json({ error: "Add a note for the user." }, 400);
 
-  return respondWallet(async () => ({
-    deposit: await rejectDeposit(admin, depositId.data, parsed.data.note),
-  }));
+  return respondWallet(async () => {
+    const deposit = await rejectDeposit(admin, depositId.data, parsed.data.note);
+    notifyUser(
+      deposit.telegramId,
+      `❌ ዲፖዚትዎ ውድቅ ሆኗል።\nምክንያት: ${parsed.data.note}`,
+    );
+    return { deposit };
+  });
 });

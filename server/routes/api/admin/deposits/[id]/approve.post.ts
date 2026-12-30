@@ -2,6 +2,7 @@ import { defineEventHandler, getRouterParam } from "h3";
 import { z } from "zod";
 
 import { json } from "../../../../../lib/mesobe.js";
+import { formatMoney, notifyUser } from "../../../../../lib/notifications.js";
 import {
   approveDeposit,
   requireAdmin,
@@ -17,7 +18,12 @@ export default defineEventHandler(async (event) => {
   const depositId = id.safeParse(getRouterParam(event, "id"));
   if (!depositId.success) return json({ error: "Deposit not found." }, 404);
 
-  return respondWallet(async () => ({
-    deposit: await approveDeposit(admin, depositId.data),
-  }));
+  return respondWallet(async () => {
+    const deposit = await approveDeposit(admin, depositId.data);
+    notifyUser(
+      deposit.telegramId,
+      `✅ ዲፖዚትዎ ተረጋግጧል!\n+${formatMoney(deposit.amountCents, deposit.currency)} ወደ ቦርሳዎ ገብቷል።`,
+    );
+    return { deposit };
+  });
 });
